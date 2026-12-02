@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Equipes e Agentes</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
+    .conteudo { padding: 32px 36px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .topo h2 { font-size: 24px; color: #09090b; }
+    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+    .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primario:hover { background: #b91c1c; }
+
+    .abas { display: flex; gap: 10px; margin-bottom: 22px; border-bottom: 2px solid #e4e4e7; padding-bottom: 10px; }
+    .aba-btn { padding: 9px 18px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .aba-btn.ativa { background: #09090b; color: #ffffff; }
+    .secao-aba { display: none; }
+    .secao-aba.ativa { display: block; }
+
+    .grid-equipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .card-equipe { background: #ffffff; border: 1px solid #e4e4e7; border-top: 4px solid #09090b; border-radius: 12px; padding: 20px; }
+    .equipe-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .badge-qtd { background: #f4f4f5; color: #18181b; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .membros-lista { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .membros-lista li { background: #f4f4f5; padding: 8px 12px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; }
+    .membro-sub { font-size: 11px; color: #71717a; }
+    .equipe-acoes { display: flex; justify-content: space-between; border-top: 1px solid #f4f4f5; padding-top: 12px; }
+    .btn-mini { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-mini:hover { border-color: #dc2626; color: #dc2626; }
+
+    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #71717a; font-weight: 700; padding: 12px 10px; border-bottom: 1px solid #e4e4e7; }
+    td { padding: 14px 10px; border-bottom: 1px solid #f4f4f5; }
+
+    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-fundo.aberto { display: flex; }
+    .modal { background: #ffffff; width: 100%; max-width: 460px; border-radius: 12px; padding: 28px; }
+    .modal h3 { font-size: 18px; margin-bottom: 18px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .campo input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .lista-check { max-height: 160px; overflow-y: auto; border: 1.5px solid #d4d4d8; border-radius: 8px; padding: 10px; background: #f4f4f5; display: flex; flex-direction: column; gap: 8px; }
+    .lista-check label { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0; cursor: pointer; }
+    .lista-check input { width: auto; accent-color: #dc2626; }
+    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h2>Gestão de Equipes</h2>
+        <p id="subtituloPagina">Cadastre agentes de faxina e organize os times de limpeza</p>
+      </div>
+      <button class="btn-primario" id="btnAcaoTopo">+ Nova Equipe</button>
+    </header>
+
+    <div class="abas" id="barraAbas">
+      <button class="aba-btn ativa" data-aba="equipes">Equipes</button>
+      <button class="aba-btn" data-aba="agentes">Agentes de Faxina</button>
+    </div>
+
+    <section id="aba-equipes" class="secao-aba ativa"><div class="grid-equipes" id="listaEquipes"></div></section>
+
+    <section id="aba-agentes" class="secao-aba">
+      <div class="painel">
+        <table>
+          <thead><tr><th>Nome Completo</th><th>RG</th><th>Número</th><th>E-mail de Login</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaAgentes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-fundo" id="modalEquipe">
+    <div class="modal">
+      <h3>Criar Nova Equipe</h3>
+      <form id="formEquipe">
+        <div class="campo"><label for="nomeEquipe">Nome da Equipe</label><input type="text" id="nomeEquipe" required /></div>
+        <div class="campo"><label>Selecione as Agentes</label><div class="lista-check" id="checkAgentes"></div></div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" id="btnCancelarEquipe">Cancelar</button>
+          <button type="submit" class="btn-primario">Salvar Equipe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modalAgente">
+    <div class="modal">
+      <h3>Cadastrar Agente de Faxina</h3>
+      <form id="formAgente">
+        <div class="campo"><label for="nomeAgente">Nome Completo</label><input type="text" id="nomeAgente" required /></div>
+        <div class="campo"><label for="rgAgente">RG</label><input type="text" id="rgAgente" required /></div>
+        <div class="campo"><label for="numeroAgente">Número (Telefone / WhatsApp)</label><input type="tel" id="numeroAgente" required /></div>
+        <div class="campo"><label for="emailAgente">E-mail de Login</label><input type="email" id="emailAgente" required /></div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" id="btnCancelarAgente">Cancelar</button>
+          <button type="submit" class="btn-primario">Salvar Agente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN"}');
+    const isAdmin = sessao.perfil === 'ADMIN';
+
+    if (!isAdmin) {
+      document.getElementById('btnAcaoTopo').style.display = 'none';
+      document.getElementById('barraAbas').style.display = 'none';
+      document.getElementById('subtituloPagina').textContent =
+        sessao.perfil === 'ANFITRIAO'
+          ? `Equipes designadas aos apartamentos do domínio ${sessao.dominio}`
+          : `Informações da sua equipe (${sessao.equipe})`;
+    }
+
+    let agentes = [
+      { id: 1, nome: 'Maria Aparecida Oliveira', rg: '42.123.456-7', numero: '(11) 98123-4567', email: 'faxineira@teste.com' },
+      { id: 2, nome: 'Carla Regina Santos', rg: '38.654.321-0', numero: '(11) 97234-5678', email: 'carla@diskfaxinas.com' },
+      { id: 3, nome: 'Juliana Ferreira Lima', rg: '45.987.654-2', numero: '(11) 96345-6789', email: 'juliana@diskfaxinas.com' },
+      { id: 4, nome: 'Patrícia Alves Souza', rg: '39.111.222-8', numero: '(11) 95456-7890', email: 'patricia@diskfaxinas.com' }
+    ];
+
+    let equipes = [
+      { id: 1, nome: 'Equipe Alfa', membrosIds: [1, 2], dominiosAtendidos: ['DOM-RIC01', 'DOM-LUC02'] },
+      { id: 2, nome: 'Equipe Beta', membrosIds: [3, 4], dominiosAtendidos: ['DOM-RIC01'] },
+      { id: 3, nome: 'Equipe Gama', membrosIds: [4], dominiosAtendidos: ['DOM-LUC02'] }
+    ];
+
+    let abaAtual = 'equipes';
+    const listaEquipesEl = document.getElementById('listaEquipes');
+    const tabelaAgentesEl = document.getElementById('tabelaAgentes');
+    const checkAgentesEl = document.getElementById('checkAgentes');
+    const btnAcaoTopo = document.getElementById('btnAcaoTopo');
+    const modalEquipe = document.getElementById('modalEquipe');
+    const modalAgente = document.getElementById('modalAgente');
+
+    function renderizarEquipes() {
+      const visiveis = equipes.filter(eq => {
+        if (sessao.perfil === 'ANFITRIAO') return eq.dominiosAtendidos.includes(sessao.dominio);
+        if (sessao.perfil === 'FAXINEIRA') return eq.nome === sessao.equipe;
+        return true;
+      });
+
+      listaEquipesEl.innerHTML = visiveis.map(eq => {
+        const membros = eq.membrosIds.map(id => agentes.find(a => a.id === id)).filter(Boolean);
+        return `
+          <div class="card-equipe">
+            <div class="equipe-topo"><h3>${eq.nome}</h3><span class="badge-qtd">${membros.length} agente(s)</span></div>
+            <ul class="membros-lista">
+              ${membros.map(m => `<li><span>${m.nome}</span><span class="membro-sub">${m.numero}</span></li>`).join('')}
+            </ul>
+            ${isAdmin ? `<div class="equipe-acoes"><button class="btn-mini" onclick="excluirEquipe(${eq.id})">Excluir equipe</button></div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarAgentes() {
+      tabelaAgentesEl.innerHTML = agentes.map(a => `
+        <tr><td><strong>${a.nome}</strong></td><td>${a.rg}</td><td>${a.numero}</td><td>${a.email}</td>
+        <td><button class="btn-mini" onclick="excluirAgente(${a.id})">Excluir</button></td></tr>
+      `).join('');
+    }
+
+    window.excluirEquipe = (id) => { equipes = equipes.filter(e => e.id !== id); renderizarEquipes(); };
+    window.excluirAgente = (id) => {
+      agentes = agentes.filter(a => a.id !== id);
+      equipes.forEach(eq => eq.membrosIds = eq.membrosIds.filter(mId => mId !== id));
+      renderizarAgentes(); renderizarEquipes();
+    };
+
+    document.querySelectorAll('.aba-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.aba-btn').forEach(b => b.classList.remove('ativa'));
+        document.querySelectorAll('.secao-aba').forEach(s => s.classList.remove('ativa'));
+        btn.classList.add('ativa');
+        abaAtual = btn.dataset.aba;
+        document.getElementById('aba-' + abaAtual).classList.add('ativa');
+        btnAcaoTopo.textContent = abaAtual === 'equipes' ? '+ Nova Equipe' : '+ Cadastrar Agente';
+      });
+    });
+
+    btnAcaoTopo.addEventListener('click', () => {
+      if (abaAtual === 'equipes') {
+        checkAgentesEl.innerHTML = agentes.map(a => `<label><input type="checkbox" value="${a.id}" /> ${a.nome}</label>`).join('');
+        modalEquipe.classList.add('aberto');
+      } else {
+        modalAgente.classList.add('aberto');
+      }
+    });
+
+    document.getElementById('btnCancelarEquipe').addEventListener('click', () => modalEquipe.classList.remove('aberto'));
+    document.getElementById('btnCancelarAgente').addEventListener('click', () => modalAgente.classList.remove('aberto'));
+
+    document.getElementById('formEquipe').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selecionadas = Array.from(checkAgentesEl.querySelectorAll('input:checked')).map(cb => Number(cb.value));
+      equipes.push({ id: Date.now(), nome: document.getElementById('nomeEquipe').value.trim(), membrosIds: selecionadas, dominiosAtendidos: ['DOM-RIC01'] });
+      modalEquipe.classList.remove('aberto'); e.target.reset(); renderizarEquipes();
+    });
+
+    document.getElementById('formAgente').addEventListener('submit', (e) => {
+      e.preventDefault();
+      agentes.push({
+        id: Date.now(),
+        nome: document.getElementById('nomeAgente').value.trim(),
+        rg: document.getElementById('rgAgente').value.trim(),
+        numero: document.getElementById('numeroAgente').value.trim(),
+        email: document.getElementById('emailAgente').value.trim()
+      });
+      modalAgente.classList.remove('aberto'); e.target.reset(); renderizarAgentes();
+    });
+
+    renderizarEquipes();
+    renderizarAgentes();
+  </script>
+  <script src="/sidebar.js"></script>
+</body>
+</html>

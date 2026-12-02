@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Usuários</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; display: flex; }
+
+    .sidebar { width: 250px; background: #09090b; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 20px; flex-shrink: 0; }
+    .logo-area { padding-bottom: 24px; border-bottom: 1px solid #27272a; margin-bottom: 24px; }
+    .barra-vermelha { width: 36px; height: 4px; background: #dc2626; border-radius: 4px; margin-bottom: 12px; }
+    .logo-area h1 { font-size: 20px; letter-spacing: 1px; }
+    .logo-area span { font-size: 12px; color: #71717a; }
+    .menu { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .menu a { display: flex; align-items: center; padding: 12px 14px; border-radius: 8px; color: #a1a1aa; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.2s ease; }
+    .menu a:hover { background: #18181b; color: #ffffff; }
+    .menu a.ativo { background: #dc2626; color: #ffffff; }
+    .btn-sair { width: 100%; padding: 11px; border: 1px solid #27272a; border-radius: 8px; background: transparent; color: #a1a1aa; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-sair:hover { border-color: #dc2626; color: #ffffff; background: rgba(220, 38, 38, 0.15); }
+
+    .conteudo { flex: 1; padding: 32px 36px; overflow-y: auto; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .topo h2 { font-size: 24px; color: #09090b; }
+    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+
+    .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primario:hover { background: #b91c1c; }
+
+    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #71717a; font-weight: 700; padding: 12px 10px; border-bottom: 1px solid #e4e4e7; }
+    td { padding: 14px 10px; border-bottom: 1px solid #f4f4f5; color: #18181b; }
+
+    .perfil { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .perfil-ADMIN { background: #09090b; color: #ffffff; }
+    .perfil-ANFITRIAO { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; }
+    .perfil-FAXINEIRA { background: #fee2e2; color: #dc2626; }
+
+    .tag-dom { font-family: monospace; font-size: 12px; background: #f4f4f5; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
+
+    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-fundo.aberto { display: flex; }
+    .modal { background: #ffffff; width: 100%; max-width: 440px; border-radius: 12px; padding: 28px; }
+    .modal h3 { font-size: 18px; margin-bottom: 18px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .campo input:focus, .campo select:focus { background: #ffffff; border-color: #dc2626; }
+    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  
+
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h2>Gestão de Usuários e Limites</h2>
+        <p>Controle de acessos, domínios de anfitriões e permissões do sistema</p>
+      </div>
+      <button class="btn-primario" id="btnAbrirModal">+ Novo Usuário</button>
+    </header>
+
+    <div class="painel">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Perfil</th>
+            <th>Domínio / Permissão</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaUsuarios"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="modal-fundo" id="modalUsuario">
+    <div class="modal">
+      <h3>Cadastrar Usuário</h3>
+      <form id="formUsuario">
+        <div class="campo">
+          <label for="nome">Nome Completo</label>
+          <input type="text" id="nome" placeholder="Ex: Ricardo Mendes" required />
+        </div>
+        <div class="campo">
+          <label for="email">E-mail de Login</label>
+          <input type="email" id="email" placeholder="email@exemplo.com" required />
+        </div>
+        <div class="campo">
+          <label for="perfil">Tipo de Perfil</label>
+          <select id="perfil">
+            <option value="ADMIN">Administrador (Acesso Total)</option>
+            <option value="ANFITRIAO">Anfitrião (Apenas seus imóveis)</option>
+            <option value="FAXINEIRA">Faxineira (Apenas visualização)</option>
+          </select>
+        </div>
+        <div class="campo" id="campoDominio" style="display:none;">
+          <label for="dominio">Domínio do Anfitrião (Código de acesso)</label>
+          <input type="text" id="dominio" placeholder="Ex: DOM-RIC01" />
+        </div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn-primario">Salvar Usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN"}');
+    if (sessao.perfil !== 'ADMIN') {
+      alert('Acesso restrito ao Administrador.');
+      window.location.href = '/dashboard';
+    }
+
+    let usuarios = [
+      { id: 1, nome: 'Guilherme Viana', email: 'guilegal@gmail.com', perfil: 'ADMIN', dominio: 'ACESSO TOTAL' },
+      { id: 2, nome: 'Ricardo Mendes', email: 'anfitriao@teste.com', perfil: 'ANFITRIAO', dominio: 'DOM-RIC01 (RM Stays)' },
+      { id: 3, nome: 'Maria Aparecida Oliveira', email: 'faxineira@teste.com', perfil: 'FAXINEIRA', dominio: 'SOMENTE LEITURA' }
+    ];
+
+    const tbody = document.getElementById('tabelaUsuarios');
+    const modal = document.getElementById('modalUsuario');
+    const selectPerfil = document.getElementById('perfil');
+    const campoDominio = document.getElementById('campoDominio');
+
+    selectPerfil.addEventListener('change', () => {
+      campoDominio.style.display = selectPerfil.value === 'ANFITRIAO' ? 'block' : 'none';
+    });
+
+    function nomePerfil(p) {
+      if (p === 'ADMIN') return 'Administrador';
+      if (p === 'ANFITRIAO') return 'Anfitrião';
+      return 'Faxineira';
+    }
+
+    function renderizar() {
+      tbody.innerHTML = usuarios.map(u => `
+        <tr>
+          <td><strong>${u.nome}</strong></td>
+          <td>${u.email}</td>
+          <td><span class="perfil perfil-${u.perfil}">${nomePerfil(u.perfil)}</span></td>
+          <td><span class="tag-dom">${u.dominio}</span></td>
+          <td><button class="btn-tabela" onclick="excluirUsuario(${u.id})">Excluir</button></td>
+        </tr>
+      `).join('');
+    }
+
+    window.excluirUsuario = (id) => {
+      usuarios = usuarios.filter(u => u.id !== id);
+      renderizar();
+    };
+
+    document.getElementById('btnAbrirModal').addEventListener('click', () => modal.classList.add('aberto'));
+    document.getElementById('btnCancelar').addEventListener('click', () => modal.classList.remove('aberto'));
+
+    document.getElementById('formUsuario').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const perfil = selectPerfil.value;
+      const dom = perfil === 'ANFITRIAO'
+        ? (document.getElementById('dominio').value.trim().toUpperCase() || 'DOM-NOVO')
+        : (perfil === 'ADMIN' ? 'ACESSO TOTAL' : 'SOMENTE LEITURA');
+
+      usuarios.push({
+        id: Date.now(),
+        nome: document.getElementById('nome').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        perfil,
+        dominio: dom
+      });
+      modal.classList.remove('aberto');
+      e.target.reset();
+      campoDominio.style.display = 'none';
+      renderizar();
+    });
+
+    document.getElementById('btnSair').addEventListener('click', () => {
+      localStorage.removeItem('sessaoUsuario');
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = '/';
+    });
+
+    renderizar();
+  </script>
+<script src="/sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Avisos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
+    .conteudo { padding: 32px 36px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .topo h2 { font-size: 24px; color: #09090b; }
+    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+    .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primario:hover { background: #b91c1c; }
+
+    .grid-avisos { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+    .card-aviso { background: #ffffff; border: 1px solid #e4e4e7; border-left: 4px solid #18181b; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .card-aviso.urgente { border-left-color: #dc2626; }
+    .aviso-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .aviso-topo h3 { font-size: 15px; color: #09090b; }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .tag-URGENTE { background: #fee2e2; color: #dc2626; }
+    .tag-NORMAL { background: #f4f4f5; color: #18181b; }
+    .aviso-texto { font-size: 13px; color: #52525b; line-height: 1.5; }
+    .aviso-rodape { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f4f4f5; padding-top: 12px; font-size: 12px; color: #71717a; }
+    .btn-excluir { background: transparent; border: 1px solid #d4d4d8; color: #52525b; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-excluir:hover { border-color: #dc2626; color: #dc2626; }
+
+    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-fundo.aberto { display: flex; }
+    .modal { background: #ffffff; width: 100%; max-width: 460px; border-radius: 12px; padding: 28px; }
+    .modal h3 { font-size: 18px; margin-bottom: 18px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .campo input, .campo select, .campo textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h2>Mural de Avisos</h2>
+        <p id="subtituloPagina">Recados e instruções importantes para as equipes de limpeza</p>
+      </div>
+      <button class="btn-primario" id="btnAbrirModal">+ Novo Aviso</button>
+    </header>
+    <section class="grid-avisos" id="listaAvisos"></section>
+  </main>
+
+  <div class="modal-fundo" id="modalAviso">
+    <div class="modal">
+      <h3>Publicar Novo Aviso</h3>
+      <form id="formAviso">
+        <div class="campo"><label for="titulo">Título do Aviso</label><input type="text" id="titulo" required /></div>
+        <div class="campo">
+          <label for="prioridade">Prioridade</label>
+          <select id="prioridade"><option value="URGENTE">Urgente</option><option value="NORMAL">Normal</option></select>
+        </div>
+        <div class="campo"><label for="mensagem">Descrição / Instrução</label><textarea id="mensagem" rows="4" required></textarea></div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn-primario">Publicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN"}');
+    if (sessao.perfil === 'ANFITRIAO') {
+      document.getElementById('subtituloPagina').textContent = `Avisos relacionados aos apartamentos do domínio ${sessao.dominio}`;
+    } else if (sessao.perfil === 'FAXINEIRA') {
+      document.getElementById('subtituloPagina').textContent = `Avisos direcionados à ${sessao.equipe}`;
+      document.getElementById('btnAbrirModal').style.display = 'none';
+    }
+
+    let avisos = [
+      { id: 1, titulo: 'Apto 108 - Troca de enxoval', prioridade: 'URGENTE', mensagem: 'Hóspede novo faz check-in às 15h. Priorizar troca completa de roupa de cama.', data: '02/12/2026', dominio: 'DOM-RIC01', equipe: 'Equipe Beta' },
+      { id: 2, titulo: 'Apto 42 - Conferir varanda', prioridade: 'NORMAL', mensagem: 'Verificar se a porta da sacada ficou trancada após a limpeza.', data: '02/12/2026', dominio: 'DOM-RIC01', equipe: 'Equipe Alfa' },
+      { id: 3, titulo: 'Apto 15 - Chave na portaria', prioridade: 'NORMAL', mensagem: 'Retirar a chave com o porteiro Marcos apresentando documento.', data: '02/12/2026', dominio: 'DOM-LUC02', equipe: 'Equipe Alfa' }
+    ];
+
+    const container = document.getElementById('listaAvisos');
+    const modal = document.getElementById('modalAviso');
+
+    function renderizar() {
+      const visiveis = avisos.filter(a => {
+        if (sessao.perfil === 'ANFITRIAO') return a.dominio === sessao.dominio;
+        if (sessao.perfil === 'FAXINEIRA') return a.equipe === sessao.equipe;
+        return true;
+      });
+
+      container.innerHTML = visiveis.map(a => `
+        <div class="card-aviso ${a.prioridade === 'URGENTE' ? 'urgente' : ''}">
+          <div>
+            <div class="aviso-topo"><h3>${a.titulo}</h3><span class="tag tag-${a.prioridade}">${a.prioridade}</span></div>
+            <p class="aviso-texto" style="margin-top: 10px;">${a.mensagem}</p>
+          </div>
+          <div class="aviso-rodape">
+            <span>Publicado em ${a.data}</span>
+            ${sessao.perfil !== 'FAXINEIRA' ? `<button class="btn-excluir" onclick="excluirAviso(${a.id})">Remover</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.excluirAviso = (id) => { avisos = avisos.filter(a => a.id !== id); renderizar(); };
+    document.getElementById('btnAbrirModal').addEventListener('click', () => modal.classList.add('aberto'));
+    document.getElementById('btnCancelar').addEventListener('click', () => modal.classList.remove('aberto'));
+
+    document.getElementById('formAviso').addEventListener('submit', (e) => {
+      e.preventDefault();
+      avisos.unshift({
+        id: Date.now(),
+        titulo: document.getElementById('titulo').value.trim(),
+        prioridade: document.getElementById('prioridade').value,
+        mensagem: document.getElementById('mensagem').value.trim(),
+        data: new Date().toLocaleDateString('pt-BR'),
+        dominio: sessao.perfil === 'ANFITRIAO' ? sessao.dominio : 'DOM-RIC01',
+        equipe: 'Equipe Alfa'
+      });
+      modal.classList.remove('aberto');
+      e.target.reset();
+      renderizar();
+    });
+
+    renderizar();
+  </script>
+  <script src="/sidebar.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Apartamentos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
+    .conteudo { padding: 32px 36px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
+    .topo h2 { font-size: 24px; color: #09090b; }
+    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+    .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primario:hover { background: #b91c1c; }
+
+    .barra-busca { display: flex; gap: 12px; margin-bottom: 18px; align-items: center; }
+    .barra-busca input { flex: 1; max-width: 440px; padding: 10px 14px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #ffffff; font-size: 13px; outline: none; }
+    .barra-busca input:focus { border-color: #dc2626; }
+    .contador { font-size: 12px; font-weight: 700; color: #52525b; background: #e4e4e7; padding: 6px 12px; border-radius: 999px; }
+
+    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #71717a; font-weight: 700; padding: 12px 10px; border-bottom: 1px solid #e4e4e7; white-space: nowrap; }
+    td { padding: 12px 10px; border-bottom: 1px solid #f4f4f5; vertical-align: middle; }
+
+    .sub { display: block; font-size: 11px; color: #71717a; margin-top: 2px; }
+    .tag-codigo { display: inline-flex; align-items: center; gap: 6px; background: #f4f4f5; border: 1px solid #d4d4d8; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tag-codigo:hover { border-color: #dc2626; color: #dc2626; }
+    .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
+
+    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-fundo.aberto { display: flex; }
+    .modal { background: #ffffff; width: 100%; max-width: 480px; border-radius: 12px; padding: 28px; }
+    .modal h3 { font-size: 18px; margin-bottom: 18px; }
+    .linha-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .campo input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h2>Cadastro de Apartamentos</h2>
+        <p id="subtituloPagina">Dados carregados diretamente do MySQL (clique nas senhas para copiar)</p>
+      </div>
+      <button class="btn-primario" id="btnAbrirModal">+ Novo Apartamento</button>
+    </header>
+
+    <div class="barra-busca">
+      <input type="text" id="campoBusca" placeholder="Buscar por cliente, condomínio, endereço ou nº do apto..." />
+      <span class="contador" id="contadorImoveis">0 imóveis</span>
+    </div>
+
+    <div class="painel">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente / Domínio</th>
+            <th>Endereço / Condomínio</th>
+            <th>Apto</th>
+            <th>Acesso / Porta</th>
+            <th>Rede Wi-Fi</th>
+            <th>Senha Wi-Fi</th>
+            <th id="colAcoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaAptos"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="modal-fundo" id="modalApto">
+    <div class="modal">
+      <h3>Cadastrar Apartamento</h3>
+      <form id="formApto">
+        <div class="campo"><label for="endereco">Endereço</label><input type="text" id="endereco" required /></div>
+        <div class="linha-dupla">
+          <div class="campo"><label for="condominio">Condomínio (opcional)</label><input type="text" id="condominio" /></div>
+          <div class="campo"><label for="numero">Número do Apartamento</label><input type="text" id="numero" required /></div>
+        </div>
+        <div class="linha-dupla">
+          <div class="campo"><label for="senhaPorta">Senha da Porta</label><input type="text" id="senhaPorta" required /></div>
+          <div class="campo"><label for="dominio">Domínio do Anfitrião</label><input type="text" id="dominio" placeholder="Ex: DOM-BRA01" required /></div>
+        </div>
+        <div class="linha-dupla">
+          <div class="campo"><label for="wifiRede">Rede de Wi-Fi</label><input type="text" id="wifiRede" required /></div>
+          <div class="campo"><label for="wifiSenha">Senha do Wi-Fi</label><input type="text" id="wifiSenha" required /></div>
+        </div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
+          <button type="submit" class="btn-primario">Salvar no Banco</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","dominio":"ALL"}');
+
+    if (sessao.perfil === 'ANFITRIAO') {
+      document.getElementById('subtituloPagina').textContent = `Imóveis vinculados ao domínio ${sessao.dominio}`;
+    } else if (sessao.perfil === 'FAXINEIRA') {
+      document.getElementById('btnAbrirModal').style.display = 'none';
+      document.getElementById('colAcoes').style.display = 'none';
+    }
+
+    let apartamentos = [];
+    const tbody = document.getElementById('tabelaAptos');
+    const modal = document.getElementById('modalApto');
+    const campoBusca = document.getElementById('campoBusca');
+    const contador = document.getElementById('contadorImoveis');
+
+    async function carregarApartamentos() {
+      const url = sessao.perfil === 'ANFITRIAO'
+        ? `/api/apartamentos?dominio=${encodeURIComponent(sessao.dominio)}`
+        : '/api/apartamentos';
+
+      const resp = await fetch(url);
+      apartamentos = await resp.json();
+      renderizar();
+    }
+
+    function renderizar() {
+      const termo = campoBusca.value.trim().toLowerCase();
+      const filtrados = apartamentos.filter(a => {
+        if (!termo) return true;
+        return (
+          a.cliente.toLowerCase().includes(termo) ||
+          a.condominio.toLowerCase().includes(termo) ||
+          a.endereco.toLowerCase().includes(termo) ||
+          a.numero.toLowerCase().includes(termo) ||
+          a.dominio.toLowerCase().includes(termo)
+        );
+      });
+
+      contador.textContent = `${filtrados.length} imóveis`;
+
+      tbody.innerHTML = filtrados.map(a => `
+        <tr>
+          <td><strong>${a.cliente}</strong><span class="sub">${a.dominio}</span></td>
+          <td><strong>${a.endereco}</strong>${a.condominio ? `<span class="sub">${a.condominio}</span>` : ''}</td>
+          <td><strong>${a.numero}</strong></td>
+          <td><span class="tag-codigo" title="Clique para copiar" onclick="copiar('${a.senhaPorta.replace(/'/g, "\\'")}')">${a.senhaPorta || a.tipoAcesso}</span></td>
+          <td>${a.wifiRede || '-'}</td>
+          <td>${a.wifiSenha ? `<span class="tag-codigo" title="Clique para copiar" onclick="copiar('${a.wifiSenha.replace(/'/g, "\\'")}')">${a.wifiSenha}</span>` : '-'}</td>
+          ${sessao.perfil !== 'FAXINEIRA' ? `<td><button class="btn-tabela" onclick="excluirApto(${a.id})">Excluir</button></td>` : ''}
+        </tr>
+      `).join('');
+    }
+
+    window.copiar = (texto) => {
+      navigator.clipboard.writeText(texto);
+      alert('Copiado: ' + texto);
+    };
+
+    window.excluirApto = async (id) => {
+      if (!confirm('Excluir este apartamento do banco de dados?')) return;
+      await fetch('/api/apartamentos?id=' + id, { method: 'DELETE' });
+      carregarApartamentos();
+    };
+
+    campoBusca.addEventListener('input', renderizar);
+
+    document.getElementById('btnAbrirModal').addEventListener('click', () => {
+      const inputDom = document.getElementById('dominio');
+      inputDom.value = sessao.perfil === 'ANFITRIAO' ? sessao.dominio : '';
+      inputDom.readOnly = sessao.perfil === 'ANFITRIAO';
+      modal.classList.add('aberto');
+    });
+
+    document.getElementById('btnCancelar').addEventListener('click', () => modal.classList.remove('aberto'));
+
+    document.getElementById('formApto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dados = new URLSearchParams({
+        endereco: document.getElementById('endereco').value.trim(),
+        condominio: document.getElementById('condominio').value.trim(),
+        numero: document.getElementById('numero').value.trim(),
+        senhaPorta: document.getElementById('senhaPorta').value.trim(),
+        wifiRede: document.getElementById('wifiRede').value.trim(),
+        wifiSenha: document.getElementById('wifiSenha').value.trim(),
+        dominio: document.getElementById('dominio').value.trim().toUpperCase()
+      });
+
+      const resp = await fetch('/api/apartamentos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: dados
+      });
+
+      if (resp.ok) {
+        modal.classList.remove('aberto');
+        e.target.reset();
+        carregarApartamentos();
+      } else {
+        alert('Erro ao salvar: ' + await resp.text());
+      }
+    });
+
+    carregarApartamentos();
+  </script>
+  <script src="/sidebar.js"></script>
+</body>
+</html>

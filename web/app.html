@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Sistema</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { height: 100vh; overflow: hidden; background-color: #f4f4f5; display: flex; }
+
+    .sidebar {
+      width: 250px;
+      background: #09090b;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px;
+      flex-shrink: 0;
+    }
+
+    /* Nome da empresa no topo */
+    .logo-area {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #27272a;
+      margin-bottom: 18px;
+    }
+    .barra-vermelha {
+      width: 36px;
+      height: 4px;
+      background: #dc2626;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .logo-area h1 { font-size: 20px; letter-spacing: 1px; color: #ffffff; }
+    .logo-area span { font-size: 11px; color: #71717a; }
+
+    /* Card de Perfil abaixo do nome da empresa */
+    .perfil-topo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      margin-bottom: 20px;
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .perfil-topo:hover, .perfil-topo.ativo {
+      border-color: #dc2626;
+      background: #27272a;
+    }
+    .perfil-topo-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #09090b;
+      border: 2px solid #dc2626;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .perfil-topo-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .perfil-topo-info { overflow: hidden; }
+    .perfil-topo-nome {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .perfil-topo-cargo { display: block; font-size: 11px; color: #a1a1aa; margin-top: 2px; }
+
+    /* Menu */
+    .menu { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .menu a {
+      display: flex;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 8px;
+      color: #a1a1aa;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .menu a:hover { background: #18181b; color: #ffffff; }
+    .menu a.ativo { background: #dc2626; color: #ffffff; }
+
+    .btn-sair {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      background: transparent;
+      color: #a1a1aa;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-sair:hover { border-color: #dc2626; color: #ffffff; background: rgba(220, 38, 38, 0.15); }
+
+    /* Área de conteúdo fixa */
+    #frameConteudo {
+      flex: 1;
+      width: 100%;
+      height: 100vh;
+      border: none;
+      background: #f4f4f5;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="logo-area">
+        <div class="barra-vermelha"></div>
+        <h1>DISKFAXINAS</h1>
+        <span id="subtituloEmpresa">Sistema de Gestão</span>
+      </div>
+
+      <div class="perfil-topo" id="btnPerfilTopo" title="Abrir Meu Perfil">
+        <div class="perfil-topo-avatar" id="avatarTopo">U</div>
+        <div class="perfil-topo-info">
+          <span class="perfil-topo-nome" id="nomeTopo">Usuário</span>
+          <span class="perfil-topo-cargo" id="cargoTopo">Perfil</span>
+        </div>
+      </div>
+
+      <ul class="menu" id="listaMenu"></ul>
+    </div>
+
+    <button class="btn-sair" id="btnSair">Sair do sistema</button>
+  </aside>
+
+  <iframe id="frameConteudo" src="/dashboard"></iframe>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || 'null');
+    if (!sessao) {
+      window.location.href = '/';
+    }
+
+    const cargoTexto =
+      sessao.perfil === 'ADMIN'
+        ? 'Administrador'
+        : sessao.perfil === 'ANFITRIAO'
+        ? 'Anfitrião'
+        : 'Agente de Faxina';
+
+    document.getElementById('nomeTopo').textContent = sessao.nome;
+    document.getElementById('cargoTopo').textContent = cargoTexto;
+
+    function atualizarAvatar() {
+      const avatarTopo = document.getElementById('avatarTopo');
+      const fotoSalva = localStorage.getItem('fotoPerfil_' + sessao.email);
+      if (fotoSalva) {
+        avatarTopo.innerHTML = `<img src="${fotoSalva}" alt="Foto de perfil" />`;
+      } else {
+        avatarTopo.textContent = (sessao.nome || 'U').charAt(0).toUpperCase();
+      }
+    }
+    atualizarAvatar();
+
+    // Permissões de abas: Admin vê tudo; Anfitrião e Faxineira não veem "Usuários"
+    const isAdmin = sessao.perfil === 'ADMIN';
+    const abas = [
+      { rota: '/dashboard', label: 'Visão Geral', visivel: true },
+      { rota: '/faxinas', label: 'Agenda de Faxinas', visivel: true },
+      { rota: '/avisos', label: 'Avisos', visivel: true },
+      { rota: '/equipes', label: 'Equipes', visivel: true },
+      { rota: '/apartamentos', label: 'Apartamentos', visivel: true },
+      { rota: '/usuarios', label: 'Usuários', visivel: isAdmin },
+      { rota: '/perfil', label: 'Meu Perfil', visivel: true }
+    ];
+
+    const listaMenu = document.getElementById('listaMenu');
+    const frame = document.getElementById('frameConteudo');
+    const btnPerfilTopo = document.getElementById('btnPerfilTopo');
+
+    function navegarPara(rota) {
+      frame.src = rota;
+      document.querySelectorAll('#listaMenu a').forEach(a => {
+        a.classList.toggle('ativo', a.dataset.rota === rota);
+      });
+      btnPerfilTopo.classList.toggle('ativo', rota === '/perfil');
+    }
+
+    listaMenu.innerHTML = abas
+      .filter(a => a.visivel)
+      .map(a => `<li><a data-rota="${a.rota}" class="${a.rota === '/dashboard' ? 'ativo' : ''}">${a.label}</a></li>`)
+      .join('');
+
+    document.querySelectorAll('#listaMenu a').forEach(a => {
+      a.addEventListener('click', () => navegarPara(a.dataset.rota));
+    });
+
+    btnPerfilTopo.addEventListener('click', () => navegarPara('/perfil'));
+
+    // Atualiza a foto no menu fixo na hora se o usuário trocar a foto na aba Perfil
+    window.addEventListener('message', (e) => {
+      if (e.data === 'fotoAtualizada') atualizarAvatar();
+    });
+
+    document.getElementById('btnSair').addEventListener('click', () => {
+      localStorage.removeItem('sessaoUsuario');
+      localStorage.removeItem('usuarioLogado');
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

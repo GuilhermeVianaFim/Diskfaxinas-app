@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiskFaxinas - Visão Geral</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
+    .conteudo { padding: 32px 36px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .topo h2 { font-size: 24px; color: #09090b; }
+    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+    .usuario-badge { background: #ffffff; border: 1px solid #e4e4e7; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .ponto-online { width: 8px; height: 8px; background: #dc2626; border-radius: 50%; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .card-stat { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px; border-left: 4px solid #18181b; }
+    .card-stat.destaque { border-left-color: #dc2626; }
+    .card-stat span { font-size: 12px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card-stat strong { display: block; font-size: 30px; color: #09090b; margin-top: 8px; }
+
+    .grid-inferior { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; }
+    .painel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .painel-header h3 { font-size: 16px; color: #09090b; }
+    .btn-acao { background: #dc2626; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-acao:hover { background: #b91c1c; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #71717a; font-weight: 700; padding: 10px 8px; border-bottom: 1px solid #e4e4e7; }
+    td { padding: 12px 8px; border-bottom: 1px solid #f4f4f5; }
+
+    .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .status-AGENDADA { background: #f4f4f5; color: #18181b; }
+    .status-ANDAMENTO { background: #fee2e2; color: #dc2626; }
+    .status-CONCLUIDA { background: #18181b; color: #ffffff; }
+
+    .lista-avisos { display: flex; flex-direction: column; gap: 12px; }
+    .aviso-item { background: #f4f4f5; border-left: 3px solid #dc2626; padding: 12px 14px; border-radius: 6px; }
+    .aviso-item strong { display: block; font-size: 13px; color: #09090b; margin-bottom: 4px; }
+    .aviso-item p { font-size: 12px; color: #52525b; line-height: 1.4; }
+    @media (max-width: 900px) { .grid-inferior { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="conteudo">
+    <header class="topo">
+      <div>
+        <h2>Visão Geral</h2>
+        <p id="subtituloResumo">Resumo das operações de limpeza</p>
+      </div>
+      <div class="usuario-badge">
+        <span class="ponto-online"></span>
+        <span id="emailUsuario"></span>
+      </div>
+    </header>
+
+    <section class="grid-cards">
+      <div class="card-stat destaque"><span>Faxinas Listadas</span><strong id="statTotal">0</strong></div>
+      <div class="card-stat"><span>Em Andamento</span><strong id="statAndamento">0</strong></div>
+      <div class="card-stat"><span>Concluídas</span><strong id="statConcluidas">0</strong></div>
+      <div class="card-stat"><span>Avisos Ativos</span><strong id="statAvisos">0</strong></div>
+    </section>
+
+    <section class="grid-inferior">
+      <div class="painel">
+        <div class="painel-header">
+          <h3>Próximas Faxinas</h3>
+          <button class="btn-acao" id="btnNovaFaxina" onclick="window.location.href='/faxinas'">+ Nova Faxina</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Horário</th><th>Apartamento</th><th>Equipe</th><th>Status</th></tr>
+          </thead>
+          <tbody id="tabelaResumo"></tbody>
+        </table>
+      </div>
+
+      <div class="painel">
+        <div class="painel-header"><h3>Avisos Recentes</h3></div>
+        <div class="lista-avisos" id="listaAvisosResumo"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","email":"guilegal@gmail.com"}');
+    document.getElementById('emailUsuario').textContent = sessao.email;
+
+    if (sessao.perfil === 'ANFITRIAO') {
+      document.getElementById('subtituloResumo').textContent = `Resumo filtrado pelo domínio ${sessao.dominio}`;
+    } else if (sessao.perfil === 'FAXINEIRA') {
+      document.getElementById('subtituloResumo').textContent = `Resumo filtrado para a ${sessao.equipe}`;
+      document.getElementById('btnNovaFaxina').style.display = 'none';
+    }
+
+    const todasFaxinas = [
+      { horario: '09:00', apto: 'Apto 42 - Rua Vergueiro', equipe: 'Equipe Alfa', dominio: 'DOM-RIC01', status: 'CONCLUIDA' },
+      { horario: '11:30', apto: 'Apto 108 - Av. Kennedy', equipe: 'Equipe Beta', dominio: 'DOM-RIC01', status: 'ANDAMENTO' },
+      { horario: '14:00', apto: 'Apto 15 - Centro SBC', equipe: 'Equipe Alfa', dominio: 'DOM-LUC02', status: 'AGENDADA' },
+      { horario: '16:00', apto: 'Apto 302 - Rudge Ramos', equipe: 'Equipe Gama', dominio: 'DOM-LUC02', status: 'AGENDADA' }
+    ];
+
+    const todosAvisos = [
+      { titulo: 'Apto 108 - Troca de enxoval', texto: 'Hóspede novo faz check-in às 15h.', dominio: 'DOM-RIC01', equipe: 'Equipe Beta' },
+      { titulo: 'Apto 42 - Conferir varanda', texto: 'Verificar se a porta da sacada ficou trancada.', dominio: 'DOM-RIC01', equipe: 'Equipe Alfa' },
+      { titulo: 'Apto 15 - Chave na portaria', texto: 'Retirar a chave com o porteiro Marcos.', dominio: 'DOM-LUC02', equipe: 'Equipe Alfa' }
+    ];
+
+    const faxinasVisiveis = todasFaxinas.filter(f => {
+      if (sessao.perfil === 'ANFITRIAO') return f.dominio === sessao.dominio;
+      if (sessao.perfil === 'FAXINEIRA') return f.equipe === sessao.equipe;
+      return true;
+    });
+
+    const avisosVisiveis = todosAvisos.filter(a => {
+      if (sessao.perfil === 'ANFITRIAO') return a.dominio === sessao.dominio;
+      if (sessao.perfil === 'FAXINEIRA') return a.equipe === sessao.equipe;
+      return true;
+    });
+
+    document.getElementById('statTotal').textContent = faxinasVisiveis.length;
+    document.getElementById('statAndamento').textContent = faxinasVisiveis.filter(f => f.status === 'ANDAMENTO').length;
+    document.getElementById('statConcluidas').textContent = faxinasVisiveis.filter(f => f.status === 'CONCLUIDA').length;
+    document.getElementById('statAvisos').textContent = avisosVisiveis.length;
+
+    const labelStatus = { AGENDADA: 'Agendada', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
+    document.getElementById('tabelaResumo').innerHTML = faxinasVisiveis.map(f => `
+      <tr>
+        <td>${f.horario}</td>
+        <td>${f.apto}</td>
+        <td>${f.equipe}</td>
+        <td><span class="status status-${f.status}">${labelStatus[f.status]}</span></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('listaAvisosResumo').innerHTML = avisosVisiveis.map(a => `
+      <div class="aviso-item"><strong>${a.titulo}</strong><p>${a.texto}</p></div>
+    `).join('');
+  </script>
+  <script src="/sidebar.js"></script>
+</body>
+</html>
