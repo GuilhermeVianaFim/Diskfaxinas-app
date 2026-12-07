@@ -3,221 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DiskFaxinas - Sistema</title>
+  <title>DiskFaxinas</title>
+  <link rel="preload" href="/theme.css" as="style" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { height: 100vh; overflow: hidden; background-color: #f4f4f5; display: flex; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #cbd5e1;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.4s ease;
+    }
+
+    .topo-mobile {
+      display: none; position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
+      color: #0f172a; align-items: center; justify-content: space-between;
+      padding: 0 18px; z-index: 30; border-bottom: 1px solid rgba(255,255,255,0.6);
+    }
+    .btn-menu { background: #f1f5f9; border: none; color: #0f172a; font-size: 18px; padding: 6px 11px; border-radius: 10px; cursor: pointer; }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(4px); z-index: 40; }
+    .overlay.ativo { display: block; }
 
     .sidebar {
-      width: 250px;
-      background: #09090b;
-      color: #ffffff;
+      width: 260px;
+      margin: 14px 0 14px 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.14);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 24px 20px;
+      padding: 20px 14px 14px;
       flex-shrink: 0;
+      z-index: 50;
+      transition: transform 0.25s ease;
     }
 
-    /* Nome da empresa no topo */
-    .logo-area {
-      padding-bottom: 18px;
-      border-bottom: 1px solid #27272a;
-      margin-bottom: 18px;
+    .marca {
+      font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: #0f172a;
+      padding: 0 10px 14px; display: flex; align-items: center; justify-content: space-between;
     }
-    .barra-vermelha {
-      width: 36px;
-      height: 4px;
-      background: #dc2626;
-      border-radius: 4px;
-      margin-bottom: 10px;
-    }
-    .logo-area h1 { font-size: 20px; letter-spacing: 1px; color: #ffffff; }
-    .logo-area span { font-size: 11px; color: #71717a; }
+    .marca span { color: #dc2626; }
 
-    /* Card de Perfil abaixo do nome da empresa */
-    .perfil-topo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      margin-bottom: 20px;
-      background: #18181b;
-      border: 1px solid #27272a;
-      border-radius: 10px;
-      text-decoration: none;
-      color: #ffffff;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
+    .perfil-box {
+      display: flex; align-items: center; gap: 10px;
+      background: #f8fafc; padding: 10px; border-radius: 14px;
+      margin-bottom: 18px; cursor: pointer; border: 1px solid #e2e8f0;
+      transition: background 0.15s;
     }
-    .perfil-topo:hover, .perfil-topo.ativo {
-      border-color: #dc2626;
-      background: #27272a;
+    .perfil-box:hover { background: #f1f5f9; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: #dc2626; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+      font-size: 13px; overflow: hidden; flex-shrink: 0;
     }
-    .perfil-topo-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #09090b;
-      border: 2px solid #dc2626;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 16px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .perfil-topo-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .perfil-topo-info { overflow: hidden; }
-    .perfil-topo-nome {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .perfil-topo-cargo { display: block; font-size: 11px; color: #a1a1aa; margin-top: 2px; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .perfil-info strong { display: block; font-size: 13px; color: #0f172a; }
+    .perfil-info span { font-size: 11px; color: #64748b; }
 
-    /* Menu */
-    .menu { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .secao-label { font-size: 11px; font-weight: 600; color: #94a3b8; padding: 0 10px 8px; }
+
+    .menu { display: flex; flex-direction: column; gap: 4px; }
     .menu a {
-      display: flex;
-      align-items: center;
-      padding: 11px 14px;
-      border-radius: 8px;
-      color: #a1a1aa;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 11px;
+      color: #334155; text-decoration: none; padding: 9px 10px;
+      border-radius: 12px; font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s;
     }
-    .menu a:hover { background: #18181b; color: #ffffff; }
-    .menu a.ativo { background: #dc2626; color: #ffffff; }
+    .menu a:hover { background: #f1f5f9; }
+    .menu a.ativo { background: #fef2f2; color: #0f172a; font-weight: 600; }
 
-    .btn-sair {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #27272a;
-      border-radius: 8px;
-      background: transparent;
-      color: #a1a1aa;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+    .icone-circulo {
+      width: 26px; height: 26px; border-radius: 50%; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
     }
-    .btn-sair:hover { border-color: #dc2626; color: #ffffff; background: rgba(220, 38, 38, 0.15); }
+    .cor-vermelho { background: #dc2626; }
+    .cor-laranja { background: #f59e0b; }
+    .cor-roxo { background: #a855f7; }
+    .cor-verde { background: #10b981; }
+    .cor-rosa { background: #ec4899; }
+    .cor-cinza { background: #64748b; }
 
-    /* Área de conteúdo fixa */
-    #frameConteudo {
-      flex: 1;
+    .rodape-sidebar {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid #f1f5f9; padding-top: 12px; gap: 8px;
+    }
+    .btn-icone {
+      background: #f8fafc; border: 1px solid #e2e8f0; color: #475569;
+      padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-icone:hover { background: #f1f5f9; color: #0f172a; }
+    .btn-sair { flex: 1; text-align: center; }
+    .btn-sair:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+
+    .area-principal { flex: 1; height: 100vh; }
+
+    iframe {
       width: 100%;
-      height: 100vh;
+      height: 100%;
       border: none;
-      background: #f4f4f5;
+      background: transparent;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    iframe.visivel { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .topo-mobile { display: flex; }
+      .sidebar {
+        position: fixed; top: 0; bottom: 0; left: 0; margin: 10px;
+        transform: translateX(-115%);
+      }
+      .sidebar.aberta { transform: translateX(0); }
+      .area-principal { padding-top: 56px; }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div>
-      <div class="logo-area">
-        <div class="barra-vermelha"></div>
-        <h1>DISKFAXINAS</h1>
-        <span id="subtituloEmpresa">Sistema de Gestão</span>
-      </div>
+  <header class="topo-mobile">
+    <button class="btn-menu" id="btnToggleMenu">☰</button>
+    <strong>DISK<span style="color:#dc2626;">FAXINAS</span></strong>
+    <span style="width:36px;"></span>
+  </header>
+  <div class="overlay" id="overlay"></div>
 
-      <div class="perfil-topo" id="btnPerfilTopo" title="Abrir Meu Perfil">
-        <div class="perfil-topo-avatar" id="avatarTopo">U</div>
-        <div class="perfil-topo-info">
-          <span class="perfil-topo-nome" id="nomeTopo">Usuário</span>
-          <span class="perfil-topo-cargo" id="cargoTopo">Perfil</span>
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="marca">DISK<span>FAXINAS</span></div>
+      <div class="perfil-box" onclick="navegar('/perfil')">
+        <div class="avatar" id="avatarSidebar">DF</div>
+        <div class="perfil-info">
+          <strong id="nomeSidebar">Usuário</strong>
+          <span id="perfilSidebar">Perfil</span>
         </div>
       </div>
 
-      <ul class="menu" id="listaMenu"></ul>
+      <div class="secao-label">Menu Principal</div>
+      <nav class="menu">
+        <a data-rota="/dashboard" class="ativo"><span class="icone-circulo cor-vermelho">⌂</span> Visão Geral</a>
+        <a data-rota="/faxinas"><span class="icone-circulo cor-laranja">✓</span> Agenda de Faxinas</a>
+        <a data-rota="/avisos"><span class="icone-circulo cor-roxo">★</span> Avisos</a>
+        <a data-rota="/apartamentos"><span class="icone-circulo cor-verde">⌘</span> Apartamentos</a>
+        <a data-rota="/equipes"><span class="icone-circulo cor-rosa">☺</span> Equipes</a>
+        <a data-rota="/usuarios" id="linkUsuarios"><span class="icone-circulo cor-cinza">⚙</span> Usuários</a>
+      </nav>
     </div>
 
-    <button class="btn-sair" id="btnSair">Sair do sistema</button>
+    <div class="rodape-sidebar">
+      <button class="btn-icone" id="btnFundo" title="Trocar papel de parede">🖼</button>
+      <button class="btn-icone btn-sair" id="btnSair">Sair</button>
+    </div>
   </aside>
 
-  <iframe id="frameConteudo" src="/dashboard"></iframe>
+  <main class="area-principal">
+    <iframe id="visor" src="/dashboard" allowtransparency="true"></iframe>
+  </main>
 
   <script>
     const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || 'null');
-    if (!sessao) {
-      window.location.href = '/';
-    }
+    if (!sessao) window.location.href = '/';
 
-    const cargoTexto =
-      sessao.perfil === 'ADMIN'
-        ? 'Administrador'
-        : sessao.perfil === 'ANFITRIAO'
-        ? 'Anfitrião'
-        : 'Agente de Faxina';
+    document.getElementById('nomeSidebar').textContent = sessao.nome || sessao.email;
+    document.getElementById('perfilSidebar').textContent = sessao.perfil;
+    if (sessao.perfil !== 'ADMIN') document.getElementById('linkUsuarios').style.display = 'none';
 
-    document.getElementById('nomeTopo').textContent = sessao.nome;
-    document.getElementById('cargoTopo').textContent = cargoTexto;
+    const fotoSalva = localStorage.getItem('fotoPerfil_' + sessao.email);
+    const av = document.getElementById('avatarSidebar');
+    if (fotoSalva) av.innerHTML = `<img src="${fotoSalva}" />`;
+    else av.textContent = (sessao.nome || 'DF').substring(0, 2).toUpperCase();
 
-    function atualizarAvatar() {
-      const avatarTopo = document.getElementById('avatarTopo');
-      const fotoSalva = localStorage.getItem('fotoPerfil_' + sessao.email);
-      if (fotoSalva) {
-        avatarTopo.innerHTML = `<img src="${fotoSalva}" alt="Foto de perfil" />`;
-      } else {
-        avatarTopo.textContent = (sessao.nome || 'U').charAt(0).toUpperCase();
-      }
-    }
-    atualizarAvatar();
-
-    // Permissões de abas: Admin vê tudo; Anfitrião e Faxineira não veem "Usuários"
-    const isAdmin = sessao.perfil === 'ADMIN';
-    const abas = [
-      { rota: '/dashboard', label: 'Visão Geral', visivel: true },
-      { rota: '/faxinas', label: 'Agenda de Faxinas', visivel: true },
-      { rota: '/avisos', label: 'Avisos', visivel: true },
-      { rota: '/equipes', label: 'Equipes', visivel: true },
-      { rota: '/apartamentos', label: 'Apartamentos', visivel: true },
-      { rota: '/usuarios', label: 'Usuários', visivel: isAdmin },
-      { rota: '/perfil', label: 'Meu Perfil', visivel: true }
+    const fundos = [
+      "linear-gradient(rgba(15,23,42,0.18), rgba(15,23,42,0.22)), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80')",
+      "linear-gradient(rgba(15,23,42,0.16), rgba(15,23,42,0.20)), url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80')",
+      "linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%)"
     ];
+    let idxFundo = parseInt(localStorage.getItem('dfx_fundo') || '0', 10) % fundos.length;
+    document.body.style.backgroundImage = fundos[idxFundo];
 
-    const listaMenu = document.getElementById('listaMenu');
-    const frame = document.getElementById('frameConteudo');
-    const btnPerfilTopo = document.getElementById('btnPerfilTopo');
-
-    function navegarPara(rota) {
-      frame.src = rota;
-      document.querySelectorAll('#listaMenu a').forEach(a => {
-        a.classList.toggle('ativo', a.dataset.rota === rota);
-      });
-      btnPerfilTopo.classList.toggle('ativo', rota === '/perfil');
-    }
-
-    listaMenu.innerHTML = abas
-      .filter(a => a.visivel)
-      .map(a => `<li><a data-rota="${a.rota}" class="${a.rota === '/dashboard' ? 'ativo' : ''}">${a.label}</a></li>`)
-      .join('');
-
-    document.querySelectorAll('#listaMenu a').forEach(a => {
-      a.addEventListener('click', () => navegarPara(a.dataset.rota));
+    document.getElementById('btnFundo').addEventListener('click', () => {
+      idxFundo = (idxFundo + 1) % fundos.length;
+      localStorage.setItem('dfx_fundo', idxFundo);
+      document.body.style.backgroundImage = fundos[idxFundo];
     });
 
-    btnPerfilTopo.addEventListener('click', () => navegarPara('/perfil'));
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const visor = document.getElementById('visor');
 
-    // Atualiza a foto no menu fixo na hora se o usuário trocar a foto na aba Perfil
-    window.addEventListener('message', (e) => {
-      if (e.data === 'fotoAtualizada') atualizarAvatar();
+    visor.addEventListener('load', () => {
+      setTimeout(() => visor.classList.add('visivel'), 40);
     });
+
+    function fecharMenu() { sidebar.classList.remove('aberta'); overlay.classList.remove('ativo'); }
+    document.getElementById('btnToggleMenu').addEventListener('click', () => {
+      sidebar.classList.toggle('aberta');
+      overlay.classList.toggle('ativo');
+    });
+    overlay.addEventListener('click', fecharMenu);
+
+    window.navegar = (rota) => {
+      visor.classList.remove('visivel');
+      setTimeout(() => { visor.src = rota; }, 80);
+      document.querySelectorAll('.menu a').forEach(a => a.classList.toggle('ativo', a.dataset.rota === rota));
+      fecharMenu();
+    };
+
+    document.querySelectorAll('.menu a').forEach(a => a.addEventListener('click', () => navegar(a.dataset.rota)));
 
     document.getElementById('btnSair').addEventListener('click', () => {
       localStorage.removeItem('sessaoUsuario');
-      localStorage.removeItem('usuarioLogado');
+      document.cookie = 'dfx_token=; Path=/; Max-Age=0';
       window.location.href = '/';
     });
   </script>

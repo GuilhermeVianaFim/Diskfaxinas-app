@@ -1,0 +1,225 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+html, body {
+  background: transparent !important;
+  color: #1e293b !important;
+  min-height: 100vh;
+}
+
+.conteudo {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 32px 48px !important;
+}
+
+/* Cabeçalho flutuando sobre o fundo */
+.topo h2 {
+  color: #ffffff !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  letter-spacing: -0.3px;
+}
+
+.topo p {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 13px !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Botões principais em pílula clean */
+.btn-primario, .btn-acao {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 999px !important;
+  padding: 10px 20px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+  transition: transform 0.15s ease, background 0.15s ease !important;
+}
+
+.btn-primario:hover, .btn-acao:hover {
+  background: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+/* Barra de filtros e abas no estilo pílula branca translúcida */
+.barra-filtros, .abas {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 6px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  display: inline-flex !important;
+  gap: 4px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.filtro-btn, .aba-btn {
+  border: none !important;
+  background: transparent !important;
+  color: #64748b !important;
+  border-radius: 999px !important;
+  padding: 7px 16px !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+}
+
+.filtro-btn.ativo, .aba-btn.ativa {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+}
+
+/* Barra de busca em formato pílula */
+.barra-busca input {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 999px !important;
+  padding: 12px 20px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.contador, .usuario-badge {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  color: #334155 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Painéis, cards e containers com glassmorphism branco clean */
+.painel, .card-stat, .card-aviso, .card-equipe, .card-perfil, .stat-card, .vazio {
+  background: rgba(255, 255, 255, 0.93) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1) !important;
+}
+
+.card-stat, .stat-card {
+  border-left: 1px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+.card-stat.destaque strong {
+  color: #dc2626 !important;
+}
+
+.card-equipe {
+  border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Cores dos avisos mantidas */
+.card-aviso {
+  border-left: 4px solid #3b82f6 !important;
+}
+
+.card-aviso.urgente {
+  border-left: 4px solid #ef4444 !important;
+}
+
+/* Tabelas mais limpas */
+table th {
+  color: #64748b !important;
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+table td {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.65) !important;
+  color: #1e293b !important;
+}
+
+table tbody tr:hover {
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.tag-codigo {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  color: #0f172a !important;
+}
+
+.btn-tabela, .btn-mini, .btn-excluir, .btn-secundario {
+  border-radius: 999px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  padding: 6px 12px !important;
+}
+
+.btn-tabela:hover, .btn-mini:hover {
+  border-color: #dc2626 !important;
+  color: #dc2626 !important;
+}
+
+.btn-whats {
+  background: #22c55e !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+}
+
+.btn-concluir {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+/* Modais limpos e arredondados */
+.modal-fundo {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(6px);
+}
+
+.modal {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22) !important;
+}
+
+.modal .btn-primario {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+.campo input, .campo select, .campo textarea {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+  border-color: #dc2626 !important;
+  background: #ffffff !important;
+}
+
+/* Responsividade para celular */
+@media (max-width: 768px) {
+  .conteudo {
+    padding: 18px 14px 36px !important;
+  }
+  .topo {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 12px;
+  }
+  .barra-filtros, .abas {
+    display: flex !important;
+    flex-wrap: wrap;
+    border-radius: 16px !important;
+  }
+}

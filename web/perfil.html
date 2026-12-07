@@ -6,93 +6,87 @@
   <title>DiskFaxinas - Meu Perfil</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; display: flex; }
-
-    .sidebar { width: 250px; background: #09090b; color: #ffffff; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 20px; flex-shrink: 0; }
-    .logo-area { padding-bottom: 24px; border-bottom: 1px solid #27272a; margin-bottom: 24px; }
-    .barra-vermelha { width: 36px; height: 4px; background: #dc2626; border-radius: 4px; margin-bottom: 12px; }
-    .logo-area h1 { font-size: 20px; letter-spacing: 1px; }
-    .logo-area span { font-size: 12px; color: #71717a; }
-    .menu { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-    .menu a { display: flex; align-items: center; padding: 12px 14px; border-radius: 8px; color: #a1a1aa; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.2s ease; }
-    .menu a:hover { background: #18181b; color: #ffffff; }
-    .menu a.ativo { background: #dc2626; color: #ffffff; }
-    .btn-sair { width: 100%; padding: 11px; border: 1px solid #27272a; border-radius: 8px; background: transparent; color: #a1a1aa; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-sair:hover { border-color: #dc2626; color: #ffffff; background: rgba(220, 38, 38, 0.15); }
-
-    .conteudo { flex: 1; padding: 32px 36px; overflow-y: auto; }
+    body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
+    .conteudo { padding: 32px 36px; max-width: 820px; }
     .topo { margin-bottom: 24px; }
     .topo h2 { font-size: 24px; color: #09090b; }
     .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
 
-    .perfil-card { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 32px; max-width: 780px; }
-    .cabecalho-perfil { display: flex; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid #e4e4e7; margin-bottom: 24px; }
-
-    .avatar-box { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #09090b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; overflow: hidden; border: 3px solid #dc2626; flex-shrink: 0; }
-    .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-
-    .dados-basicos h3 { font-size: 22px; color: #09090b; margin-bottom: 4px; }
-    .dados-basicos p { font-size: 13px; color: #71717a; margin-bottom: 10px; }
-    .badge-perfil { display: inline-block; background: #09090b; color: #ffffff; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-right: 10px; }
-
-    .btn-foto { display: inline-block; padding: 7px 14px; border-radius: 8px; border: 1px solid #d4d4d8; background: #f4f4f5; color: #18181b; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .card-perfil { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 28px; display: flex; align-items: center; gap: 24px; margin-bottom: 22px; flex-wrap: wrap; }
+    .avatar-grande { width: 88px; height: 88px; border-radius: 50%; background: #dc2626; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; overflow: hidden; flex-shrink: 0; border: 3px solid #18181b; }
+    .avatar-grande img { width: 100%; height: 100%; object-fit: cover; }
+    .info-principal h3 { font-size: 20px; color: #09090b; margin-bottom: 4px; }
+    .info-principal p { font-size: 13px; color: #71717a; margin-bottom: 10px; }
+    .badge-perfil { display: inline-block; background: #09090b; color: #ffffff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-right: 8px; }
+    .btn-foto { display: inline-block; padding: 6px 12px; border-radius: 6px; border: 1px solid #d4d4d8; background: #f4f4f5; color: #18181b; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-foto:hover { border-color: #dc2626; color: #dc2626; }
 
-    .grid-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .info-box { background: #f4f4f5; border-left: 4px solid #dc2626; padding: 16px 18px; border-radius: 8px; }
-    .info-box span { display: block; font-size: 11px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .info-box strong { font-size: 20px; color: #09090b; }
+    .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .stat-card { background: #ffffff; border: 1px solid #e4e4e7; border-left: 4px solid #dc2626; border-radius: 12px; padding: 20px; }
+    .stat-card span { font-size: 12px; font-weight: 700; color: #71717a; text-transform: uppercase; }
+    .stat-card strong { display: block; font-size: 32px; color: #09090b; margin-top: 8px; }
   </style>
 </head>
 <body>
-  
-
   <main class="conteudo">
     <header class="topo">
       <h2>Meu Perfil</h2>
-      <p>Suas informações de conta, foto e dados vinculados ao seu perfil</p>
+      <p>Informações da sua conta e resumo em tempo real do banco de dados</p>
     </header>
 
-    <section class="perfil-card">
-      <div class="cabecalho-perfil">
-        <div class="avatar-box" id="avatarBox">G</div>
-        <div class="dados-basicos">
-          <h3 id="nomeUsuario">Usuário</h3>
-          <p id="emailUsuario">email@diskfaxinas.com</p>
-          <div>
-            <span class="badge-perfil" id="badgePerfil">PERFIL</span>
-            <label class="btn-foto">
-              Alterar foto
-              <input type="file" id="inputFoto" accept="image/*" style="display:none;" />
-            </label>
-          </div>
+    <section class="card-perfil">
+      <div class="avatar-grande" id="avatarPerfil">DF</div>
+      <div class="info-principal">
+        <h3 id="nomePerfil">Usuário</h3>
+        <p id="emailPerfil">email@diskfaxinas.com</p>
+        <div>
+          <span class="badge-perfil" id="badgePerfil">PERFIL</span>
+          <span class="badge-perfil" id="badgeDetalhe" style="background:#f4f4f5;color:#18181b;border:1px solid #d4d4d8;"></span>
+        </div>
+        <div style="margin-top: 14px;">
+          <label class="btn-foto" for="inputFoto">Alterar Foto de Perfil</label>
+          <input type="file" id="inputFoto" accept="image/*" style="display:none;" />
         </div>
       </div>
+    </section>
 
-      <div class="grid-info" id="cardsInfo"></div>
+    <section class="grid-stats">
+      <div class="stat-card" id="cardAptos">
+        <span id="labelAptos">Apartamentos Cadastrados</span>
+        <strong id="totalApartamentos">0</strong>
+      </div>
+      <div class="stat-card" style="border-left-color: #18181b;">
+        <span id="labelFaxinas">Faxinas Concluídas</span>
+        <strong id="totalFaxinas">0</strong>
+      </div>
     </section>
   </main>
 
   <script>
-    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"nome":"Guilherme Viana","email":"guilegal@gmail.com","perfil":"ADMIN","dominio":"ALL","sigla":"DFX"}');
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"nome":"Usuário","email":"","perfil":"ADMIN"}');
 
-    if (sessao.perfil !== 'ADMIN') {
-      document.querySelectorAll('[data-admin-only]').forEach(el => el.style.display = 'none');
-    }
-
-    document.getElementById('nomeUsuario').textContent = sessao.nome;
-    document.getElementById('emailUsuario').textContent = sessao.email;
+    document.getElementById('nomePerfil').textContent = sessao.nome || sessao.email;
+    document.getElementById('emailPerfil').textContent = sessao.email;
     document.getElementById('badgePerfil').textContent = sessao.perfil;
 
-    const avatarBox = document.getElementById('avatarBox');
+    const badgeDetalhe = document.getElementById('badgeDetalhe');
+    if (sessao.perfil === 'ANFITRIAO') {
+      badgeDetalhe.textContent = `Domínio: ${sessao.dominio}`;
+      document.getElementById('labelAptos').textContent = 'Seus Apartamentos';
+      document.getElementById('labelFaxinas').textContent = 'Faxinas Agendadas';
+    } else if (sessao.perfil === 'FAXINEIRA') {
+      badgeDetalhe.textContent = `Equipe: ${sessao.equipe || '-'}`;
+      document.getElementById('cardAptos').style.display = 'none';
+      document.getElementById('labelFaxinas').textContent = 'Faxinas Concluídas (Equipe)';
+    } else {
+      badgeDetalhe.textContent = 'Acesso Total';
+    }
+
+    const avatarEl = document.getElementById('avatarPerfil');
     const chaveFoto = 'fotoPerfil_' + sessao.email;
     const fotoSalva = localStorage.getItem(chaveFoto);
-
-    if (fotoSalva) {
-      avatarBox.innerHTML = `<img src="${fotoSalva}" alt="Foto de perfil" />`;
-    } else {
-      avatarBox.textContent = sessao.nome.charAt(0).toUpperCase();
-    }
+    if (fotoSalva) avatarEl.innerHTML = `<img src="${fotoSalva}" />`;
+    else avatarEl.textContent = (sessao.nome || 'DF').substring(0, 2).toUpperCase();
 
     document.getElementById('inputFoto').addEventListener('change', (e) => {
       const arquivo = e.target.files[0];
@@ -100,37 +94,22 @@
       const leitor = new FileReader();
       leitor.onload = () => {
         localStorage.setItem(chaveFoto, leitor.result);
-        avatarBox.innerHTML = `<img src="${leitor.result}" alt="Foto de perfil" />`;
+        avatarEl.innerHTML = `<img src="${leitor.result}" />`;
+        if (window.parent && window.parent.document) {
+          const avSidebar = window.parent.document.getElementById('avatarSidebar');
+          if (avSidebar) avSidebar.innerHTML = `<img src="${leitor.result}" />`;
+        }
       };
       leitor.readAsDataURL(arquivo);
     });
 
-    // Cards dinâmicos conforme o tipo de usuário
-    const cardsInfo = document.getElementById('cardsInfo');
-    if (sessao.perfil === 'ANFITRIAO') {
-      cardsInfo.innerHTML = `
-        <div class="info-box"><span>Domínio de Anfitrião</span><strong>${sessao.dominio}</strong></div>
-        <div class="info-box"><span>Sigla da Empresa</span><strong>${sessao.sigla}</strong></div>
-        <div class="info-box"><span>Apartamentos Vinculados</span><strong>2 imóveis</strong></div>
-      `;
-    } else if (sessao.perfil === 'FAXINEIRA') {
-      cardsInfo.innerHTML = `
-        <div class="info-box"><span>Time / Equipe</span><strong>${sessao.equipe}</strong></div>
-        <div class="info-box"><span>Faxinas Realizadas</span><strong>${sessao.faxinasRealizadas}</strong></div>
-      `;
-    } else {
-      cardsInfo.innerHTML = `
-        <div class="info-box"><span>Nível de Acesso</span><strong>Administrador Total</strong></div>
-        <div class="info-box"><span>Sigla da Empresa</span><strong>${sessao.sigla || 'DFX'}</strong></div>
-      `;
-    }
-
-    document.getElementById('btnSair').addEventListener('click', () => {
-      localStorage.removeItem('sessaoUsuario');
-      localStorage.removeItem('usuarioLogado');
-      window.location.href = '/';
-    });
+    fetch('/api/perfil')
+      .then(r => r.json())
+      .then(dados => {
+        document.getElementById('totalApartamentos').textContent = dados.totalApartamentos;
+        document.getElementById('totalFaxinas').textContent = dados.totalFaxinas;
+      });
   </script>
-<script src="/sidebar.js"></script>
+  <script src="/sidebar.js"></script>
 </body>
 </html>

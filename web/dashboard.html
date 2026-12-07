@@ -32,7 +32,8 @@
     td { padding: 12px 8px; border-bottom: 1px solid #f4f4f5; }
 
     .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .status-AGENDADA { background: #f4f4f5; color: #18181b; }
+    .status-AGENDADA { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
+    .status-DIA_DE_FAXINA { background: #e4e4e7; color: #09090b; border: 1px solid #18181b; }
     .status-ANDAMENTO { background: #fee2e2; color: #dc2626; }
     .status-CONCLUIDA { background: #18181b; color: #ffffff; }
 
@@ -40,6 +41,7 @@
     .aviso-item { background: #f4f4f5; border-left: 3px solid #dc2626; padding: 12px 14px; border-radius: 6px; }
     .aviso-item strong { display: block; font-size: 13px; color: #09090b; margin-bottom: 4px; }
     .aviso-item p { font-size: 12px; color: #52525b; line-height: 1.4; }
+    .vazio { color: #71717a; font-size: 13px; padding: 14px 0; }
     @media (max-width: 900px) { .grid-inferior { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -48,7 +50,7 @@
     <header class="topo">
       <div>
         <h2>Visão Geral</h2>
-        <p id="subtituloResumo">Resumo das operações de limpeza</p>
+        <p id="subtituloResumo">Resumo em tempo real das operações no MySQL</p>
       </div>
       <div class="usuario-badge">
         <span class="ponto-online"></span>
@@ -66,12 +68,12 @@
     <section class="grid-inferior">
       <div class="painel">
         <div class="painel-header">
-          <h3>Próximas Faxinas</h3>
+          <h3>Últimas Faxinas</h3>
           <button class="btn-acao" id="btnNovaFaxina" onclick="window.location.href='/faxinas'">+ Nova Faxina</button>
         </div>
         <table>
           <thead>
-            <tr><th>Horário</th><th>Apartamento</th><th>Equipe</th><th>Status</th></tr>
+            <tr><th>Data / Hora</th><th>Apartamento</th><th>Equipe</th><th>Status</th></tr>
           </thead>
           <tbody id="tabelaResumo"></tbody>
         </table>
@@ -95,49 +97,67 @@
       document.getElementById('btnNovaFaxina').style.display = 'none';
     }
 
-    const todasFaxinas = [
-      { horario: '09:00', apto: 'Apto 42 - Rua Vergueiro', equipe: 'Equipe Alfa', dominio: 'DOM-RIC01', status: 'CONCLUIDA' },
-      { horario: '11:30', apto: 'Apto 108 - Av. Kennedy', equipe: 'Equipe Beta', dominio: 'DOM-RIC01', status: 'ANDAMENTO' },
-      { horario: '14:00', apto: 'Apto 15 - Centro SBC', equipe: 'Equipe Alfa', dominio: 'DOM-LUC02', status: 'AGENDADA' },
-      { horario: '16:00', apto: 'Apto 302 - Rudge Ramos', equipe: 'Equipe Gama', dominio: 'DOM-LUC02', status: 'AGENDADA' }
-    ];
+    function calcularStatus(f) {
+      if (f.concluida) return 'CONCLUIDA';
+      const agora = new Date();
+      const agendada = new Date(f.dataHoraIso);
+      const mesmoDia = agora.toDateString() === agendada.toDateString();
+      if (mesmoDia) return agora >= agendada ? 'ANDAMENTO' : 'DIA_DE_FAXINA';
+      return agora > agendada ? 'ANDAMENTO' : 'AGENDADA';
+    }
 
-    const todosAvisos = [
-      { titulo: 'Apto 108 - Troca de enxoval', texto: 'Hóspede novo faz check-in às 15h.', dominio: 'DOM-RIC01', equipe: 'Equipe Beta' },
-      { titulo: 'Apto 42 - Conferir varanda', texto: 'Verificar se a porta da sacada ficou trancada.', dominio: 'DOM-RIC01', equipe: 'Equipe Alfa' },
-      { titulo: 'Apto 15 - Chave na portaria', texto: 'Retirar a chave com o porteiro Marcos.', dominio: 'DOM-LUC02', equipe: 'Equipe Alfa' }
-    ];
+    function formatarData(iso) {
+      if (!iso || !iso.includes('T')) return iso || '-';
+      const [data, hora] = iso.split('T');
+      const [ano, mes, dia] = data.split('-');
+      return `${dia}/${mes} ${hora}`;
+    }
 
-    const faxinasVisiveis = todasFaxinas.filter(f => {
-      if (sessao.perfil === 'ANFITRIAO') return f.dominio === sessao.dominio;
-      if (sessao.perfil === 'FAXINEIRA') return f.equipe === sessao.equipe;
-      return true;
-    });
+    const labelStatus = { AGENDADA: 'Agendada', DIA_DE_FAXINA: 'Dia de Faxina', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
 
-    const avisosVisiveis = todosAvisos.filter(a => {
-      if (sessao.perfil === 'ANFITRIAO') return a.dominio === sessao.dominio;
-      if (sessao.perfil === 'FAXINEIRA') return a.equipe === sessao.equipe;
-      return true;
-    });
+    async function carregarResumo() {
+      let filtro = '';
+      if (sessao.perfil === 'ANFITRIAO') filtro = `?dominio=${encodeURIComponent(sessao.dominio)}`;
+      else if (sessao.perfil === 'FAXINEIRA') filtro = `?equipe=${encodeURIComponent(sessao.equipe)}`;
 
-    document.getElementById('statTotal').textContent = faxinasVisiveis.length;
-    document.getElementById('statAndamento').textContent = faxinasVisiveis.filter(f => f.status === 'ANDAMENTO').length;
-    document.getElementById('statConcluidas').textContent = faxinasVisiveis.filter(f => f.status === 'CONCLUIDA').length;
-    document.getElementById('statAvisos').textContent = avisosVisiveis.length;
+      const [respFax, respAv] = await Promise.all([
+        fetch('/api/faxinas' + filtro),
+        fetch('/api/avisos' + filtro)
+      ]);
 
-    const labelStatus = { AGENDADA: 'Agendada', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
-    document.getElementById('tabelaResumo').innerHTML = faxinasVisiveis.map(f => `
-      <tr>
-        <td>${f.horario}</td>
-        <td>${f.apto}</td>
-        <td>${f.equipe}</td>
-        <td><span class="status status-${f.status}">${labelStatus[f.status]}</span></td>
-      </tr>
-    `).join('');
+      const faxinas = (await respFax.json()).map(f => ({ ...f, statusAtual: calcularStatus(f) }));
+      const avisos = await respAv.json();
 
-    document.getElementById('listaAvisosResumo').innerHTML = avisosVisiveis.map(a => `
-      <div class="aviso-item"><strong>${a.titulo}</strong><p>${a.texto}</p></div>
-    `).join('');
+      document.getElementById('statTotal').textContent = faxinas.length;
+      document.getElementById('statAndamento').textContent = faxinas.filter(f => f.statusAtual === 'ANDAMENTO').length;
+      document.getElementById('statConcluidas').textContent = faxinas.filter(f => f.statusAtual === 'CONCLUIDA').length;
+      document.getElementById('statAvisos').textContent = avisos.length;
+
+      const tbody = document.getElementById('tabelaResumo');
+      if (!faxinas.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="vazio">Nenhuma faxina agendada ainda.</td></tr>`;
+      } else {
+        tbody.innerHTML = faxinas.slice(0, 6).map(f => `
+          <tr>
+            <td><strong>${formatarData(f.dataHoraIso)}</strong></td>
+            <td>${f.endereco}</td>
+            <td>${f.equipe}</td>
+            <td><span class="status status-${f.statusAtual}">${labelStatus[f.statusAtual]}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      const listaAv = document.getElementById('listaAvisosResumo');
+      if (!avisos.length) {
+        listaAv.innerHTML = `<div class="vazio">Nenhum aviso ativo.</div>`;
+      } else {
+        listaAv.innerHTML = avisos.slice(0, 5).map(a => `
+          <div class="aviso-item"><strong>${a.titulo}</strong><p>${a.mensagem}</p></div>
+        `).join('');
+      }
+    }
+
+    carregarResumo();
   </script>
   <script src="/sidebar.js"></script>
 </body>

@@ -12,14 +12,13 @@
     .topo h2 { font-size: 24px; color: #09090b; }
     .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
     .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-primario:hover { background: #b91c1c; }
     .btn-primario:disabled { background: #a1a1aa; cursor: not-allowed; }
 
     .barra-filtros { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
     .filtro-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 12px; font-weight: 700; cursor: pointer; }
     .filtro-btn.ativo { background: #09090b; color: #ffffff; border-color: #09090b; }
 
-    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; }
+    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; color: #71717a; font-weight: 700; padding: 12px 10px; border-bottom: 1px solid #e4e4e7; }
     td { padding: 14px 10px; border-bottom: 1px solid #f4f4f5; }
@@ -27,38 +26,33 @@
     .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .status-AGENDADA { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
     .status-DIA_DE_FAXINA { background: #e4e4e7; color: #09090b; border: 1px solid #18181b; }
-    .status-ANDAMENTO { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .status-ANDAMENTO { background: #fee2e2; color: #dc2626; }
     .status-CONCLUIDA { background: #18181b; color: #ffffff; }
 
-    .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 6px; }
+    .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 4px; }
     .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
+    .btn-whats { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+    .btn-whats:hover { background: #15803d; color: #ffffff; }
     .btn-concluir { background: #09090b; color: #ffffff; border-color: #09090b; }
-    .btn-concluir:hover { background: #dc2626; border-color: #dc2626; color: #ffffff; }
 
     .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .modal-fundo.aberto { display: flex; }
     .modal { background: #ffffff; width: 100%; max-width: 480px; border-radius: 12px; padding: 28px; }
-    .modal h3 { font-size: 18px; color: #09090b; margin-bottom: 6px; }
-    .modal-sub { font-size: 12px; color: #71717a; margin-bottom: 18px; }
+    .modal h3 { font-size: 18px; margin-bottom: 14px; }
     .campo { margin-bottom: 14px; }
     .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
-    .campo input:focus, .campo select:focus { background: #ffffff; border-color: #dc2626; }
-    .check-etapa { display: flex; align-items: flex-start; gap: 10px; background: #f4f4f5; border: 1px solid #e4e4e7; padding: 12px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
-    .check-etapa input { margin-top: 3px; accent-color: #dc2626; width: 16px; height: 16px; }
-    .check-etapa strong { display: block; font-size: 13px; color: #09090b; }
-    .check-etapa span { font-size: 12px; color: #52525b; }
-    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .detalhe-box { background: #f4f4f5; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+    .check-etapa { display: flex; gap: 10px; background: #f4f4f5; padding: 12px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
+    .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .vazio { text-align: center; padding: 28px; color: #71717a; }
   </style>
 </head>
 <body>
   <main class="conteudo">
     <header class="topo">
-      <div>
-        <h2>Agenda de Faxinas</h2>
-        <p id="subtituloPagina">Status atualizado automaticamente conforme o dia e horário agendados</p>
-      </div>
+      <div><h2>Agenda de Faxinas</h2><p>Clique em Detalhes para ver senha da porta, Wi-Fi e observações</p></div>
       <button class="btn-primario" id="btnAbrirModal">+ Agendar Faxina</button>
     </header>
 
@@ -72,15 +66,7 @@
 
     <div class="painel">
       <table>
-        <thead>
-          <tr>
-            <th>Data / Hora</th>
-            <th>Endereço / Apartamento</th>
-            <th>Equipe</th>
-            <th>Status</th>
-            <th id="colAcoes">Ações</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Data / Hora</th><th>Endereço / Apartamento</th><th>Equipe</th><th>Status</th><th>Ações</th></tr></thead>
         <tbody id="tabelaFaxinas"></tbody>
       </table>
     </div>
@@ -89,30 +75,10 @@
   <div class="modal-fundo" id="modalFaxina">
     <div class="modal">
       <h3>Agendar Nova Faxina</h3>
-      <p class="modal-sub">O status será calculado automaticamente com base na data e hora.</p>
       <form id="formFaxina">
-        <div class="campo">
-          <label for="dataHora">Data e Hora</label>
-          <input type="datetime-local" id="dataHora" required />
-        </div>
-        <div class="campo">
-          <label for="endereco">Endereço / Apartamento</label>
-          <input type="text" id="endereco" list="listaSugestoes" placeholder="Ex: Rua Vergueiro, 1200 - Apto 42" required />
-          <datalist id="listaSugestoes">
-            <option value="Apto 42 - Rua Vergueiro, 1200"></option>
-            <option value="Apto 108 - Av. Kennedy, 500"></option>
-            <option value="Apto 15 - Centro SBC"></option>
-            <option value="Apto 302 - Rudge Ramos"></option>
-          </datalist>
-        </div>
-        <div class="campo">
-          <label for="equipe">Equipe Responsável</label>
-          <select id="equipe" required>
-            <option value="Equipe Alfa">Equipe Alfa</option>
-            <option value="Equipe Beta">Equipe Beta</option>
-            <option value="Equipe Gama">Equipe Gama</option>
-          </select>
-        </div>
+        <div class="campo"><label for="dataHora">Data e Hora</label><input type="datetime-local" id="dataHora" required /></div>
+        <div class="campo"><label for="selectApto">Selecionar Imóvel Cadastrado</label><select id="selectApto" required></select></div>
+        <div class="campo"><label for="equipe">Equipe Responsável</label><select id="equipe" required></select></div>
         <div class="modal-acoes">
           <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
           <button type="submit" class="btn-primario">Salvar Agendamento</button>
@@ -121,18 +87,19 @@
     </div>
   </div>
 
+  <div class="modal-fundo" id="modalDetalhes">
+    <div class="modal">
+      <h3>Detalhes de Acesso</h3>
+      <div class="detalhe-box" id="conteudoDetalhes"></div>
+      <div class="modal-acoes"><button type="button" class="btn-primario" onclick="document.getElementById('modalDetalhes').classList.remove('aberto')">Fechar</button></div>
+    </div>
+  </div>
+
   <div class="modal-fundo" id="modalConcluir">
     <div class="modal">
       <h3>Concluir Faxina</h3>
-      <p class="modal-sub" id="textoModalConcluir"></p>
-      <label class="check-etapa">
-        <input type="checkbox" id="checkIA" />
-        <div><strong>1. Validação pela IA (Checklist)</strong><span>Verificação automática dos itens de limpeza concluída.</span></div>
-      </label>
-      <label class="check-etapa">
-        <input type="checkbox" id="checkAgente" />
-        <div><strong>2. Confirmação da Agente de Limpeza</strong><span>A agente responsável confirmou a finalização no local.</span></div>
-      </label>
+      <label class="check-etapa"><input type="checkbox" id="checkIA" /> <span><strong>1. Validação pela IA (Checklist)</strong></span></label>
+      <label class="check-etapa"><input type="checkbox" id="checkAgente" /> <span><strong>2. Confirmação da Agente de Limpeza</strong></span></label>
       <div class="modal-acoes">
         <button type="button" class="btn-secundario" id="btnCancelarConcluir">Cancelar</button>
         <button type="button" class="btn-primario" id="btnConfirmarConcluir" disabled>Finalizar Faxina</button>
@@ -141,138 +108,118 @@
   </div>
 
   <script>
-    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN"}');
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","dominio":"ALL"}');
+    if (sessao.perfil === 'FAXINEIRA') document.getElementById('btnAbrirModal').style.display = 'none';
 
-    if (sessao.perfil === 'ANFITRIAO') {
-      document.getElementById('subtituloPagina').textContent = `Faxinas dos apartamentos do domínio ${sessao.dominio}`;
-    } else if (sessao.perfil === 'FAXINEIRA') {
-      document.getElementById('subtituloPagina').textContent = `Faxinas designadas para a ${sessao.equipe}`;
-      document.getElementById('btnAbrirModal').style.display = 'none';
-      document.getElementById('colAcoes').style.display = 'none';
-    }
-
-    function gerarIso(dias, horas) {
-      const d = new Date();
-      d.setDate(d.getDate() + dias);
-      d.setHours(d.getHours() + horas, 0, 0, 0);
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    let faxinas = [
-      { id: 1, dataHoraIso: gerarIso(0, -3), endereco: 'Apto 42 - Rua Vergueiro, 1200', equipe: 'Equipe Alfa', dominio: 'DOM-RIC01', concluida: true },
-      { id: 2, dataHoraIso: gerarIso(0, -1), endereco: 'Apto 108 - Av. Kennedy, 500', equipe: 'Equipe Beta', dominio: 'DOM-RIC01', concluida: false },
-      { id: 3, dataHoraIso: gerarIso(0, 2), endereco: 'Apto 15 - Centro SBC', equipe: 'Equipe Alfa', dominio: 'DOM-LUC02', concluida: false },
-      { id: 4, dataHoraIso: gerarIso(2, 0), endereco: 'Apto 302 - Rudge Ramos', equipe: 'Equipe Gama', dominio: 'DOM-LUC02', concluida: false }
-    ];
-
-    let filtroAtual = 'TODAS';
-    let idConcluir = null;
-
+    let faxinas = [], aptosCache = [], filtroAtual = 'TODAS', idConcluir = null;
     const tbody = document.getElementById('tabelaFaxinas');
-    const modalFaxina = document.getElementById('modalFaxina');
-    const modalConcluir = document.getElementById('modalConcluir');
-    const checkIA = document.getElementById('checkIA');
-    const checkAgente = document.getElementById('checkAgente');
-    const btnConfirmarConcluir = document.getElementById('btnConfirmarConcluir');
+
+    async function carregarOpcoes() {
+      const [rAptos, rEq] = await Promise.all([fetch('/api/apartamentos'), fetch('/api/equipes')]);
+      aptosCache = await rAptos.json();
+      const equipes = await rEq.json();
+
+      document.getElementById('selectApto').innerHTML = aptosCache
+        .map(a => `<option value="${a.id}">${a.cliente} — Apto ${a.numero} (${a.endereco})</option>`).join('');
+
+      document.getElementById('equipe').innerHTML = equipes.length
+        ? equipes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('')
+        : '<option value="Equipe Alfa">Equipe Alfa</option>';
+    }
+
+    async function carregarFaxinas() {
+      const resp = await fetch('/api/faxinas');
+      faxinas = await resp.json();
+      renderizar();
+    }
 
     function calcularStatus(f) {
       if (f.concluida) return 'CONCLUIDA';
-      const agora = new Date();
-      const agendada = new Date(f.dataHoraIso);
-      const mesmoDia = agora.toDateString() === agendada.toDateString();
-      if (mesmoDia) return agora >= agendada ? 'ANDAMENTO' : 'DIA_DE_FAXINA';
-      return agora > agendada ? 'ANDAMENTO' : 'AGENDADA';
+      const agora = new Date(), ag = new Date(f.dataHoraIso);
+      if (agora.toDateString() === ag.toDateString()) return agora >= ag ? 'ANDAMENTO' : 'DIA_DE_FAXINA';
+      return agora > ag ? 'ANDAMENTO' : 'AGENDADA';
     }
 
-    function nomeStatus(s) {
-      return { AGENDADA: 'Agendada', DIA_DE_FAXINA: 'Dia de Faxina', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' }[s];
-    }
-
-    function formatarData(iso) {
-      const [data, hora] = iso.split('T');
-      const [ano, mes, dia] = data.split('-');
-      return `${dia}/${mes}/${ano} ${hora}`;
-    }
+    const nomesStatus = { AGENDADA: 'Agendada', DIA_DE_FAXINA: 'Dia de Faxina', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
+    const fmtData = (iso) => { if (!iso) return '-'; const [d, h] = iso.split('T'); const [a, m, dia] = d.split('-'); return `${dia}/${m}/${a} ${h}`; };
 
     function renderizar() {
-      const permitidas = faxinas.filter(f => {
-        if (sessao.perfil === 'ANFITRIAO') return f.dominio === sessao.dominio;
-        if (sessao.perfil === 'FAXINEIRA') return f.equipe === sessao.equipe;
-        return true;
-      });
+      const lista = faxinas.map(f => ({ ...f, statusAtual: calcularStatus(f) }))
+        .filter(f => filtroAtual === 'TODAS' || f.statusAtual === filtroAtual);
 
-      const comStatus = permitidas.map(f => ({ ...f, statusAtual: calcularStatus(f) }));
-      const filtradas = filtroAtual === 'TODAS' ? comStatus : comStatus.filter(f => f.statusAtual === filtroAtual);
+      if (!lista.length) { tbody.innerHTML = `<tr><td colspan="5" class="vazio">Nenhuma faxina encontrada.</td></tr>`; return; }
 
-      tbody.innerHTML = filtradas.map(f => `
+      tbody.innerHTML = lista.map(f => `
         <tr>
-          <td><strong>${formatarData(f.dataHoraIso)}</strong></td>
+          <td><strong>${fmtData(f.dataHoraIso)}</strong></td>
           <td>${f.endereco}</td>
           <td>${f.equipe}</td>
-          <td><span class="status status-${f.statusAtual}">${nomeStatus(f.statusAtual)}</span></td>
-          ${sessao.perfil !== 'FAXINEIRA' ? `
-            <td>
-              ${f.statusAtual === 'ANDAMENTO' ? `<button class="btn-tabela btn-concluir" onclick="abrirModalConcluir(${f.id})">Concluir</button>` : ''}
-              <button class="btn-tabela" onclick="excluirFaxina(${f.id})">Excluir</button>
-            </td>` : ''}
+          <td><span class="status status-${f.statusAtual}">${nomesStatus[f.statusAtual]}</span></td>
+          <td>
+            <button class="btn-tabela" onclick="verDetalhes(${f.id})">Detalhes</button>
+            <button class="btn-tabela btn-whats" onclick="enviarWhats(${f.id})">WhatsApp</button>
+            ${sessao.perfil !== 'FAXINEIRA' && f.statusAtual === 'ANDAMENTO' ? `<button class="btn-tabela btn-concluir" onclick="abrirConcluir(${f.id})">Concluir</button>` : ''}
+            ${sessao.perfil !== 'FAXINEIRA' ? `<button class="btn-tabela" onclick="excluirFaxina(${f.id})">Excluir</button>` : ''}
+          </td>
         </tr>
       `).join('');
     }
 
-    window.abrirModalConcluir = (id) => {
-      const item = faxinas.find(f => f.id === id);
-      if (!item) return;
-      idConcluir = id;
-      document.getElementById('textoModalConcluir').textContent = `Faxina: ${item.endereco} (${item.equipe})`;
-      checkIA.checked = false;
-      checkAgente.checked = false;
-      btnConfirmarConcluir.disabled = true;
-      modalConcluir.classList.add('aberto');
+    window.verDetalhes = (id) => {
+      const f = faxinas.find(x => x.id === id);
+      document.getElementById('conteudoDetalhes').innerHTML = `
+        <strong>Imóvel:</strong> ${f.endereco}<br>
+        <strong>Data/Hora:</strong> ${fmtData(f.dataHoraIso)}<br>
+        <strong>Equipe:</strong> ${f.equipe}<br>
+        <strong>Senha da Porta:</strong> ${f.senhaPorta || 'Não informada'}<br>
+        <strong>Wi-Fi:</strong> ${f.wifiRede || '-'} &nbsp;|&nbsp; <strong>Senha:</strong> ${f.wifiSenha || '-'}<br>
+        <strong>Observações:</strong> ${f.observacoes || 'Nenhuma'}
+      `;
+      document.getElementById('modalDetalhes').classList.add('aberto');
     };
 
-    checkIA.addEventListener('change', () => btnConfirmarConcluir.disabled = !(checkIA.checked && checkAgente.checked));
-    checkAgente.addEventListener('change', () => btnConfirmarConcluir.disabled = !(checkIA.checked && checkAgente.checked));
+    window.enviarWhats = (id) => {
+      const f = faxinas.find(x => x.id === id);
+      const texto = `*DiskFaxinas - Agendamento*\nData: ${fmtData(f.dataHoraIso)}\nImóvel: ${f.endereco}\nEquipe: ${f.equipe}\nPorta: ${f.senhaPorta || '-'}\nWi-Fi: ${f.wifiRede || '-'} / ${f.wifiSenha || '-'}\nObs: ${f.observacoes || '-'}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+    };
 
-    btnConfirmarConcluir.addEventListener('click', () => {
-      const item = faxinas.find(f => f.id === idConcluir);
-      if (item) item.concluida = true;
-      modalConcluir.classList.remove('aberto');
-      renderizar();
+    window.abrirConcluir = (id) => { idConcluir = id; document.getElementById('modalConcluir').classList.add('aberto'); };
+    window.excluirFaxina = async (id) => { if (!confirm('Excluir faxina?')) return; await fetch('/api/faxinas?id=' + id, { method: 'DELETE' }); carregarFaxinas(); };
+
+    const checkIA = document.getElementById('checkIA'), checkAg = document.getElementById('checkAgente'), btnConf = document.getElementById('btnConfirmarConcluir');
+    checkIA.onchange = checkAg.onchange = () => btnConf.disabled = !(checkIA.checked && checkAg.checked);
+    btnConf.onclick = async () => { await fetch('/api/faxinas?id=' + idConcluir, { method: 'PUT' }); document.getElementById('modalConcluir').classList.remove('aberto'); carregarFaxinas(); };
+    document.getElementById('btnCancelarConcluir').onclick = () => document.getElementById('modalConcluir').classList.remove('aberto');
+
+    document.querySelectorAll('.filtro-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.filtro-btn').forEach(x => x.classList.remove('ativo'));
+      b.classList.add('ativo'); filtroAtual = b.dataset.filtro; renderizar();
     });
 
-    document.getElementById('btnCancelarConcluir').addEventListener('click', () => modalConcluir.classList.remove('aberto'));
-    window.excluirFaxina = (id) => { faxinas = faxinas.filter(f => f.id !== id); renderizar(); };
+    document.getElementById('btnAbrirModal').onclick = () => document.getElementById('modalFaxina').classList.add('aberto');
+    document.getElementById('btnCancelar').onclick = () => document.getElementById('modalFaxina').classList.remove('aberto');
 
-    document.querySelectorAll('.filtro-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
-        btn.classList.add('ativo');
-        filtroAtual = btn.dataset.filtro;
-        renderizar();
-      });
-    });
-
-    document.getElementById('btnAbrirModal').addEventListener('click', () => modalFaxina.classList.add('aberto'));
-    document.getElementById('btnCancelar').addEventListener('click', () => modalFaxina.classList.remove('aberto'));
-
-    document.getElementById('formFaxina').addEventListener('submit', (e) => {
+    document.getElementById('formFaxina').onsubmit = async (e) => {
       e.preventDefault();
-      faxinas.unshift({
-        id: Date.now(),
-        dataHoraIso: document.getElementById('dataHora').value,
-        endereco: document.getElementById('endereco').value.trim(),
-        equipe: document.getElementById('equipe').value,
-        dominio: sessao.perfil === 'ANFITRIAO' ? sessao.dominio : 'DOM-RIC01',
-        concluida: false
+      const aptoId = document.getElementById('selectApto').value;
+      const apto = aptosCache.find(a => a.id == aptoId);
+      const resp = await fetch('/api/faxinas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          apartamentoId: aptoId,
+          endereco: `Apto ${apto.numero} - ${apto.endereco} (${apto.cliente})`,
+          dominio: apto.dominio,
+          equipe: document.getElementById('equipe').value,
+          dataHora: document.getElementById('dataHora').value
+        })
       });
-      modalFaxina.classList.remove('aberto');
-      e.target.reset();
-      renderizar();
-    });
+      if (resp.ok) { document.getElementById('modalFaxina').classList.remove('aberto'); e.target.reset(); carregarFaxinas(); }
+    };
 
-    renderizar();
-    setInterval(renderizar, 30000);
+    carregarOpcoes();
+    carregarFaxinas();
   </script>
   <script src="/sidebar.js"></script>
 </body>

@@ -23,17 +23,21 @@
     .tag-URGENTE { background: #fee2e2; color: #dc2626; }
     .tag-NORMAL { background: #f4f4f5; color: #18181b; }
     .aviso-texto { font-size: 13px; color: #52525b; line-height: 1.5; }
+    .aviso-meta { font-size: 11px; color: #71717a; margin-top: 8px; }
     .aviso-rodape { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f4f4f5; padding-top: 12px; font-size: 12px; color: #71717a; }
     .btn-excluir { background: transparent; border: 1px solid #d4d4d8; color: #52525b; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .btn-excluir:hover { border-color: #dc2626; color: #dc2626; }
+    .vazio { grid-column: 1 / -1; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 32px; text-align: center; color: #71717a; font-size: 13px; }
 
     .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .modal-fundo.aberto { display: flex; }
     .modal { background: #ffffff; width: 100%; max-width: 460px; border-radius: 12px; padding: 28px; }
     .modal h3 { font-size: 18px; margin-bottom: 18px; }
+    .linha-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .campo { margin-bottom: 14px; }
     .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .campo input, .campo select, .campo textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .campo input:focus, .campo select:focus, .campo textarea:focus { background: #ffffff; border-color: #dc2626; }
     .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
     .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
   </style>
@@ -43,7 +47,7 @@
     <header class="topo">
       <div>
         <h2>Mural de Avisos</h2>
-        <p id="subtituloPagina">Recados e instruções importantes para as equipes de limpeza</p>
+        <p id="subtituloPagina">Salvo no MySQL — recados e instruções para as equipes de limpeza</p>
       </div>
       <button class="btn-primario" id="btnAbrirModal">+ Novo Aviso</button>
     </header>
@@ -54,12 +58,33 @@
     <div class="modal">
       <h3>Publicar Novo Aviso</h3>
       <form id="formAviso">
-        <div class="campo"><label for="titulo">Título do Aviso</label><input type="text" id="titulo" required /></div>
         <div class="campo">
-          <label for="prioridade">Prioridade</label>
-          <select id="prioridade"><option value="URGENTE">Urgente</option><option value="NORMAL">Normal</option></select>
+          <label for="titulo">Título do Aviso</label>
+          <input type="text" id="titulo" placeholder="Ex: Apto 108 - Troca de enxoval" required />
         </div>
-        <div class="campo"><label for="mensagem">Descrição / Instrução</label><textarea id="mensagem" rows="4" required></textarea></div>
+        <div class="linha-dupla">
+          <div class="campo">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade">
+              <option value="URGENTE">Urgente</option>
+              <option value="NORMAL">Normal</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="equipe">Equipe Destino</label>
+            <select id="equipe">
+              <option value="Equipe Alfa">Equipe Alfa</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo" id="campoDominioWrapper">
+          <label for="dominio">Domínio do Anfitrião</label>
+          <input type="text" id="dominio" placeholder="Ex: DOM-BRA01" required />
+        </div>
+        <div class="campo">
+          <label for="mensagem">Descrição / Instrução</label>
+          <textarea id="mensagem" rows="4" placeholder="Detalhes importantes para a limpeza..." required></textarea>
+        </div>
         <div class="modal-acoes">
           <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
           <button type="submit" class="btn-primario">Publicar</button>
@@ -69,7 +94,8 @@
   </div>
 
   <script>
-    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN"}');
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","dominio":"ALL"}');
+
     if (sessao.perfil === 'ANFITRIAO') {
       document.getElementById('subtituloPagina').textContent = `Avisos relacionados aos apartamentos do domínio ${sessao.dominio}`;
     } else if (sessao.perfil === 'FAXINEIRA') {
@@ -77,27 +103,42 @@
       document.getElementById('btnAbrirModal').style.display = 'none';
     }
 
-    let avisos = [
-      { id: 1, titulo: 'Apto 108 - Troca de enxoval', prioridade: 'URGENTE', mensagem: 'Hóspede novo faz check-in às 15h. Priorizar troca completa de roupa de cama.', data: '02/12/2026', dominio: 'DOM-RIC01', equipe: 'Equipe Beta' },
-      { id: 2, titulo: 'Apto 42 - Conferir varanda', prioridade: 'NORMAL', mensagem: 'Verificar se a porta da sacada ficou trancada após a limpeza.', data: '02/12/2026', dominio: 'DOM-RIC01', equipe: 'Equipe Alfa' },
-      { id: 3, titulo: 'Apto 15 - Chave na portaria', prioridade: 'NORMAL', mensagem: 'Retirar a chave com o porteiro Marcos apresentando documento.', data: '02/12/2026', dominio: 'DOM-LUC02', equipe: 'Equipe Alfa' }
-    ];
-
     const container = document.getElementById('listaAvisos');
     const modal = document.getElementById('modalAviso');
 
-    function renderizar() {
-      const visiveis = avisos.filter(a => {
-        if (sessao.perfil === 'ANFITRIAO') return a.dominio === sessao.dominio;
-        if (sessao.perfil === 'FAXINEIRA') return a.equipe === sessao.equipe;
-        return true;
-      });
+    async function carregarEquipes() {
+      const resp = await fetch('/api/equipes');
+      if (!resp.ok) return;
+      const eqs = await resp.json();
+      if (eqs.length) {
+        document.getElementById('equipe').innerHTML = eqs
+          .map(e => `<option value="${e.nome}">${e.nome}</option>`)
+          .join('');
+      }
+    }
 
-      container.innerHTML = visiveis.map(a => `
+    async function carregarAvisos() {
+      let url = '/api/avisos';
+      if (sessao.perfil === 'ANFITRIAO') url += `?dominio=${encodeURIComponent(sessao.dominio)}`;
+      else if (sessao.perfil === 'FAXINEIRA') url += `?equipe=${encodeURIComponent(sessao.equipe)}`;
+
+      const resp = await fetch(url);
+      const avisos = await resp.json();
+
+      if (!avisos.length) {
+        container.innerHTML = `<div class="vazio">Nenhum aviso publicado no momento.</div>`;
+        return;
+      }
+
+      container.innerHTML = avisos.map(a => `
         <div class="card-aviso ${a.prioridade === 'URGENTE' ? 'urgente' : ''}">
           <div>
-            <div class="aviso-topo"><h3>${a.titulo}</h3><span class="tag tag-${a.prioridade}">${a.prioridade}</span></div>
+            <div class="aviso-topo">
+              <h3>${a.titulo}</h3>
+              <span class="tag tag-${a.prioridade}">${a.prioridade}</span>
+            </div>
             <p class="aviso-texto" style="margin-top: 10px;">${a.mensagem}</p>
+            <div class="aviso-meta">${a.equipe || 'Todas'} &nbsp;•&nbsp; ${a.dominio}</div>
           </div>
           <div class="aviso-rodape">
             <span>Publicado em ${a.data}</span>
@@ -107,27 +148,53 @@
       `).join('');
     }
 
-    window.excluirAviso = (id) => { avisos = avisos.filter(a => a.id !== id); renderizar(); };
-    document.getElementById('btnAbrirModal').addEventListener('click', () => modal.classList.add('aberto'));
-    document.getElementById('btnCancelar').addEventListener('click', () => modal.classList.remove('aberto'));
+    window.excluirAviso = async (id) => {
+      if (!confirm('Remover este aviso do banco de dados?')) return;
+      await fetch('/api/avisos?id=' + id, { method: 'DELETE' });
+      carregarAvisos();
+    };
 
-    document.getElementById('formAviso').addEventListener('submit', (e) => {
-      e.preventDefault();
-      avisos.unshift({
-        id: Date.now(),
-        titulo: document.getElementById('titulo').value.trim(),
-        prioridade: document.getElementById('prioridade').value,
-        mensagem: document.getElementById('mensagem').value.trim(),
-        data: new Date().toLocaleDateString('pt-BR'),
-        dominio: sessao.perfil === 'ANFITRIAO' ? sessao.dominio : 'DOM-RIC01',
-        equipe: 'Equipe Alfa'
-      });
-      modal.classList.remove('aberto');
-      e.target.reset();
-      renderizar();
+    document.getElementById('btnAbrirModal').addEventListener('click', () => {
+      const inputDom = document.getElementById('dominio');
+      if (sessao.perfil === 'ANFITRIAO') {
+        inputDom.value = sessao.dominio;
+        inputDom.readOnly = true;
+      } else {
+        inputDom.value = 'DOM-BRA01';
+        inputDom.readOnly = false;
+      }
+      modal.classList.add('aberto');
     });
 
-    renderizar();
+    document.getElementById('btnCancelar').addEventListener('click', () => modal.classList.remove('aberto'));
+
+    document.getElementById('formAviso').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dados = new URLSearchParams({
+        titulo: document.getElementById('titulo').value.trim(),
+        prioridade: document.getElementById('prioridade').value,
+        equipe: document.getElementById('equipe').value,
+        dominio: document.getElementById('dominio').value.trim().toUpperCase(),
+        mensagem: document.getElementById('mensagem').value.trim()
+      });
+
+      const resp = await fetch('/api/avisos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: dados
+      });
+
+      if (resp.ok) {
+        modal.classList.remove('aberto');
+        e.target.reset();
+        carregarAvisos();
+      } else {
+        alert('Erro ao publicar: ' + await resp.text());
+      }
+    });
+
+    carregarEquipes();
+    carregarAvisos();
   </script>
   <script src="/sidebar.js"></script>
 </body>
