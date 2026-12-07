@@ -1,35 +1,53 @@
-# DiskFaxinas — Sistema de Gestão de Limpeza e Agendamentos
+# DiskFaxinas
 
-Sistema web desenvolvido para o gerenciamento operacional da **DiskFaxinas**, centralizando o controle de agendamentos de limpeza, cadastro de imóveis, equipes, agentes de faxina e mural de avisos com controle de acesso por perfil.
+Sistema web de gestão operacional para serviços de limpeza e faxinas, desenvolvido com **Java (HttpServer)** no back-end, **MySQL/MariaDB** no banco de dados e **HTML, CSS e JavaScript** no front-end.
+
+---
 
 ## Funcionalidades
 
-- **Controle de Acesso por Perfil:**
-  - **Administrador:** acesso total a todas as telas, cadastros, usuários e configurações.
-  - **Anfitrião:** visualização e agendamento restritos aos apartamentos e avisos vinculados ao seu domínio.
-  - **Agente de Limpeza (Faxineira):** acesso em modo visualização às faxinas, avisos e imóveis atribuídos à sua equipe.
-- **Agenda de Faxinas Inteligente:** atualização automática de status conforme data e horário (*Agendada*, *Dia de Faxina*, *Em andamento* e *Concluída*), com fluxo de validação final.
-- **Gestão de Apartamentos:** cadastro completo de imóveis (endereço, condomínio, número, instruções/senha de acesso e Wi-Fi) integrado ao MySQL, com pesquisa em tempo real e cópia rápida de credenciais.
-- **Equipes e Agentes:** cadastro de agentes de limpeza e montagem de times vinculados às operações.
-- **Mural de Avisos e Perfil:** comunicados segmentados por imóvel/equipe e página de perfil personalizada com foto e resumo de atividades.
+* **Controle de Acesso por Perfil**
+  * **Administrador (`ADMIN`):** acesso total a imóveis, agenda, avisos, equipes, agentes e gestão de usuários.
+  * **Anfitrião (`ANFITRIAO`):** visualização e gestão filtradas exclusivamente pelo seu domínio de imóveis.
+  * **Faxineira (`FAXINEIRA`):** visualização das faxinas, detalhes de acesso e avisos direcionados à sua equipe.
+* **Visão Geral (Dashboard):** indicadores em tempo real direto do MySQL (faxinas listadas, em andamento, concluídas e avisos ativos).
+* **Agenda de Faxinas:** agendamento vinculado aos imóveis cadastrados, atualização automática de status (*Agendada*, *Dia de Faxina*, *Em andamento* e *Concluída*), checklist de conclusão, modal com senha da porta/Wi-Fi/observações e envio rápido de resumo pelo **WhatsApp**.
+* **Mural de Avisos:** publicação de recados com prioridade (*Normal* ou *Urgente*) direcionados por equipe e domínio.
+* **Cadastro de Apartamentos:** busca em tempo real, edição de dados e senhas, e cópia rápida de senhas de fechadura e Wi-Fi com um clique.
+* **Equipes e Agentes:** cadastro de agentes de limpeza, montagem de times e edição de nome e participantes.
+* **Segurança:** autenticação via cookie de sessão (`dfx_token`) validado no servidor e armazenamento de senhas com hash **SHA-256**.
+* **Interface Responsiva:** layout clean com *glassmorphism*, papéis de parede alternáveis e menu lateral adaptável para celular.
+
+---
 
 ## Tecnologias Utilizadas
 
-- **Back-end:** Java (`com.sun.net.httpserver.HttpServer`, JDBC)
-- **Banco de Dados:** MySQL / MariaDB
-- **Front-end:** HTML5, CSS3 e JavaScript (Vanilla)
+* **Back-end:** Java (`com.sun.net.httpserver.HttpServer`) + JDBC (`mysql-connector-j-8.3.0.jar`)
+* **Banco de Dados:** MySQL / MariaDB
+* **Front-end:** HTML5, CSS3 (`web/theme.css`) e JavaScript puro (Fetch API)
+
+---
 
 ## Estrutura do Projeto
 
-- `APP/Telas/` — Servidor HTTP (`Main.java`) e classes de domínio em Java.
-- `Banco/` — Configuração de conexão com o banco de dados.
-- `database/diskfaxinas.sql` — Script de criação das tabelas e carga inicial.
-- `web/` — Interfaces HTML e scripts do front-end (`app.html`, `sidebar.js` e telas internas).
-- `lib/` — Driver JDBC do MySQL.
-
-## Como Executar
-
-1. Inicie o serviço do MySQL e importe o banco de dados:
-   ```bash
-   sudo service mariadb start || sudo service mysql start
-   sudo mysql < database/diskfaxinas.sql
+```text
+Diskfaxinas-app/
+├── APP/
+│   └── Telas/
+│       └── Main.java           # Servidor HTTP e API REST integrada ao MySQL
+├── database/
+│   └── diskfaxinas.sql         # Schema e dados iniciais do banco
+├── lib/
+│   └── mysql-connector-j-8.3.0.jar
+└── web/
+    ├── index.html              # Tela de Login
+    ├── app.html                # Layout principal e sidebar responsiva
+    ├── dashboard.html          # Visão Geral
+    ├── faxinas.html            # Agenda de Faxinas
+    ├── avisos.html             # Mural de Avisos
+    ├── apartamentos.html       # Cadastro de Imóveis
+    ├── equipes.html            # Gestão de Equipes e Agentes
+    ├── usuarios.html           # Gestão de Usuários (Admin)
+    ├── perfil.html             # Perfil e estatísticas do usuário
+    ├── theme.css               # Tema visual global
+    └── sidebar.js              # Injeção automática do tema
