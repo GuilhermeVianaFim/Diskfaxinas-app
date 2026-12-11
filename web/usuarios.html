@@ -12,7 +12,6 @@
     .topo h2 { font-size: 24px; color: #09090b; }
     .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
     .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-primario:hover { background: #b91c1c; }
 
     .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -23,9 +22,9 @@
     .perfil-ADMIN { background: #09090b; color: #ffffff; }
     .perfil-ANFITRIAO { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; }
     .perfil-FAXINEIRA { background: #fee2e2; color: #dc2626; }
-    .tag-dom { font-family: monospace; font-size: 12px; background: #f4f4f5; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .tag-dom { font-family: monospace; font-size: 12px; background: #f4f4f5; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .bolinha-cor { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
     .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
 
     .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .modal-fundo.aberto { display: flex; }
@@ -34,6 +33,7 @@
     .campo { margin-bottom: 14px; }
     .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
+    .campo input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
     .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
     .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 13px; font-weight: 700; cursor: pointer; }
   </style>
@@ -43,7 +43,7 @@
     <header class="topo">
       <div>
         <h2>Gestão de Usuários e Limites</h2>
-        <p>Salvo no MySQL — contas criadas aqui já podem fazer login imediatamente</p>
+        <p>Defina a cor de cada Anfitrião para identificação automática na Agenda</p>
       </div>
       <button class="btn-primario" id="btnAbrirModal">+ Novo Usuário</button>
     </header>
@@ -79,6 +79,10 @@
           <label for="sigla">Sigla da Empresa</label>
           <input type="text" id="sigla" placeholder="Ex: BRA" />
         </div>
+        <div class="campo" id="campoCor" style="display:none;">
+          <label for="cor">Cor do Anfitrião na Agenda</label>
+          <input type="color" id="cor" value="#2563eb" />
+        </div>
         <div class="campo" id="campoEquipe" style="display:none;">
           <label for="equipe">Equipe da Faxineira</label>
           <input type="text" id="equipe" value="Equipe Alfa" />
@@ -103,6 +107,7 @@
       const p = selectPerfil.value;
       document.getElementById('campoDominio').style.display = p === 'ANFITRIAO' ? 'block' : 'none';
       document.getElementById('campoSigla').style.display = p === 'ANFITRIAO' ? 'block' : 'none';
+      document.getElementById('campoCor').style.display = p === 'ANFITRIAO' ? 'block' : 'none';
       document.getElementById('campoEquipe').style.display = p === 'FAXINEIRA' ? 'block' : 'none';
     });
 
@@ -112,7 +117,12 @@
       const resp = await fetch('/api/usuarios');
       const usuarios = await resp.json();
       tbody.innerHTML = usuarios.map(u => {
-        const detalhe = u.perfil === 'ADMIN' ? 'ACESSO TOTAL' : (u.perfil === 'ANFITRIAO' ? `${u.dominio} ${u.sigla ? '(' + u.sigla + ')' : ''}` : (u.equipe || 'Sem equipe'));
+        let detalhe = 'ACESSO TOTAL';
+        if (u.perfil === 'ANFITRIAO') {
+          detalhe = `<span class="bolinha-cor" style="background:${u.cor || '#dc2626'}"></span> ${u.dominio} ${u.sigla ? '(' + u.sigla + ')' : ''}`;
+        } else if (u.perfil === 'FAXINEIRA') {
+          detalhe = u.equipe || 'Sem equipe';
+        }
         return `
           <tr>
             <td><strong>${u.nome}</strong></td>
@@ -146,6 +156,7 @@
           perfil: selectPerfil.value,
           dominio: document.getElementById('dominio').value.trim(),
           sigla: document.getElementById('sigla').value.trim(),
+          cor: document.getElementById('cor').value,
           equipe: document.getElementById('equipe').value.trim()
         })
       });

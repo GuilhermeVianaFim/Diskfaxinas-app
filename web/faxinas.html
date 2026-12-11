@@ -7,94 +7,122 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
-    .conteudo { padding: 32px 36px; }
-    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    .topo h2 { font-size: 24px; color: #09090b; }
-    .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
-    .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-primario:disabled { background: #a1a1aa; cursor: not-allowed; }
+    .conteudo { padding: 24px 32px; max-width: 1280px !important; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .topo h2 { font-size: 24px; }
+    .topo p { font-size: 13px; margin-top: 4px; }
 
-    .barra-filtros { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .filtro-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid #d4d4d8; background: #ffffff; color: #52525b; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .filtro-btn.ativo { background: #09090b; color: #ffffff; border-color: #09090b; }
+    .barra-cal {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 16px; padding: 12px 18px;
+    }
+    .nav-mes { display: flex; align-items: center; gap: 8px; }
+    .nav-mes h3 { font-size: 18px; font-weight: 700; min-width: 190px; text-align: center; text-transform: capitalize; color: #0f172a; }
+    .btn-nav { padding: 6px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #ffffff; cursor: pointer; font-weight: 700; font-size: 13px; color: #334155; }
+    .btn-nav:hover { border-color: #dc2626; color: #dc2626; }
 
-    .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; color: #71717a; font-weight: 700; padding: 12px 10px; border-bottom: 1px solid #e4e4e7; }
-    td { padding: 14px 10px; border-bottom: 1px solid #f4f4f5; }
+    .cal-wrapper { overflow-x: auto; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(125px, 1fr));
+      border-top: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0;
+      border-radius: 12px; overflow: hidden;
+    }
+    .cal-dia-semana {
+      background: #f8fafc; padding: 10px 8px; text-align: center; font-size: 11px;
+      font-weight: 700; color: #64748b; text-transform: uppercase;
+      border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+    }
+    .cal-celula {
+      min-height: 112px; padding: 6px; background: #ffffff;
+      border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; gap: 4px; transition: background 0.15s;
+    }
+    .cal-celula.fora-mes { background: #f8fafc; opacity: 0.6; }
+    .cal-celula.drag-over { background: #fef2f2 !important; outline: 2px dashed #dc2626; outline-offset: -2px; }
+    .cal-num {
+      font-size: 12px; font-weight: 700; color: #475569; width: 24px; height: 24px;
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+      margin-bottom: 2px;
+    }
+    .cal-celula.hoje .cal-num { background: #dc2626; color: #ffffff; }
 
-    .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .status-AGENDADA { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
-    .status-DIA_DE_FAXINA { background: #e4e4e7; color: #09090b; border: 1px solid #18181b; }
-    .status-ANDAMENTO { background: #fee2e2; color: #dc2626; }
-    .status-CONCLUIDA { background: #18181b; color: #ffffff; }
+    .evento-pill {
+      padding: 4px 7px; border-radius: 6px; color: #ffffff; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12); transition: transform 0.12s, opacity 0.12s;
+    }
+    .evento-pill:hover { transform: scale(1.02); opacity: 0.95; }
+    .evento-pill.concluida { opacity: 0.62; text-decoration: line-through; }
 
-    .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; color: #18181b; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 4px; }
-    .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
-    .btn-whats { background: #16a34a; color: #ffffff; border-color: #16a34a; }
-    .btn-whats:hover { background: #15803d; color: #ffffff; }
-    .btn-concluir { background: #09090b; color: #ffffff; border-color: #09090b; }
-
-    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .modal-fundo.aberto { display: flex; }
-    .modal { background: #ffffff; width: 100%; max-width: 480px; border-radius: 12px; padding: 28px; }
-    .modal h3 { font-size: 18px; margin-bottom: 14px; }
+    .modal { background: #ffffff; width: 100%; max-width: 480px; border-radius: 18px; padding: 26px; }
+    .modal h3 { font-size: 18px; margin-bottom: 14px; color: #0f172a; }
     .campo { margin-bottom: 14px; }
     .campo label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
-    .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #d4d4d8; background: #f4f4f5; font-size: 13px; outline: none; }
-    .detalhe-box { background: #f4f4f5; border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
-    .check-etapa { display: flex; gap: 10px; background: #f4f4f5; padding: 12px; border-radius: 8px; margin-bottom: 12px; cursor: pointer; }
+    .campo input, .campo select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; outline: none; }
+    .detalhe-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.75; margin-bottom: 16px; }
+    .acoes-detalhe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .check-etapa { display: flex; gap: 10px; background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; cursor: pointer; }
     .modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-    .btn-secundario { padding: 10px 16px; border-radius: 8px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .vazio { text-align: center; padding: 28px; color: #71717a; }
+    .btn-secundario { padding: 9px 15px; border-radius: 999px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primario { padding: 9px 16px; border-radius: 999px; border: none; background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-whats { padding: 9px 14px; border-radius: 999px; border: none; background: #22c55e; color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { padding: 9px 14px; border-radius: 999px; border: 1px solid #fecaca; background: #fef2f2; color: #dc2626; font-size: 12px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <main class="conteudo">
     <header class="topo">
-      <div><h2>Agenda de Faxinas</h2><p>Clique em Detalhes para ver senha da porta, Wi-Fi e observações</p></div>
+      <div>
+        <h2>Agenda de Faxinas</h2>
+        <p>Arraste uma faxina para outro dia para mover, ou clique nela para ver detalhes, editar e enviar no WhatsApp</p>
+      </div>
       <button class="btn-primario" id="btnAbrirModal">+ Agendar Faxina</button>
     </header>
 
-    <div class="barra-filtros">
-      <button class="filtro-btn ativo" data-filtro="TODAS">Todas</button>
-      <button class="filtro-btn" data-filtro="AGENDADA">Agendadas</button>
-      <button class="filtro-btn" data-filtro="DIA_DE_FAXINA">Dia de Faxina</button>
-      <button class="filtro-btn" data-filtro="ANDAMENTO">Em andamento</button>
-      <button class="filtro-btn" data-filtro="CONCLUIDA">Concluídas</button>
+    <div class="painel barra-cal">
+      <div class="nav-mes">
+        <button class="btn-nav" id="btnMesAnt">◀</button>
+        <button class="btn-nav" id="btnHoje">Hoje</button>
+        <button class="btn-nav" id="btnMesProx">▶</button>
+        <h3 id="tituloMes"></h3>
+      </div>
+      <span style="font-size:12px; color:#64748b;" id="resumoMes">0 faxinas no mês</span>
     </div>
 
-    <div class="painel">
-      <table>
-        <thead><tr><th>Data / Hora</th><th>Endereço / Apartamento</th><th>Equipe</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody id="tabelaFaxinas"></tbody>
-      </table>
+    <div class="painel cal-wrapper" style="padding:14px;">
+      <div class="cal-grid" id="gridCalendario"></div>
     </div>
   </main>
 
+  <!-- Modal Criar / Editar Faxina -->
   <div class="modal-fundo" id="modalFaxina">
     <div class="modal">
-      <h3>Agendar Nova Faxina</h3>
+      <h3 id="tituloFormFaxina">Agendar Nova Faxina</h3>
       <form id="formFaxina">
+        <input type="hidden" id="faxinaIdEdit" />
         <div class="campo"><label for="dataHora">Data e Hora</label><input type="datetime-local" id="dataHora" required /></div>
         <div class="campo"><label for="selectApto">Selecionar Imóvel Cadastrado</label><select id="selectApto" required></select></div>
         <div class="campo"><label for="equipe">Equipe Responsável</label><select id="equipe" required></select></div>
         <div class="modal-acoes">
           <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
-          <button type="submit" class="btn-primario">Salvar Agendamento</button>
+          <button type="submit" class="btn-primario">Salvar</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- Modal Detalhes + Ações -->
   <div class="modal-fundo" id="modalDetalhes">
     <div class="modal">
-      <h3>Detalhes de Acesso</h3>
+      <h3>Detalhes da Faxina</h3>
       <div class="detalhe-box" id="conteudoDetalhes"></div>
-      <div class="modal-acoes"><button type="button" class="btn-primario" onclick="document.getElementById('modalDetalhes').classList.remove('aberto')">Fechar</button></div>
+      <div class="acoes-detalhe" id="acoesDetalhes"></div>
     </div>
   </div>
 
+  <!-- Modal Concluir -->
   <div class="modal-fundo" id="modalConcluir">
     <div class="modal">
       <h3>Concluir Faxina</h3>
@@ -109,10 +137,20 @@
 
   <script>
     const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","dominio":"ALL"}');
-    if (sessao.perfil === 'FAXINEIRA') document.getElementById('btnAbrirModal').style.display = 'none';
+    const podeEditar = sessao.perfil !== 'FAXINEIRA';
+    if (!podeEditar) document.getElementById('btnAbrirModal').style.display = 'none';
 
-    let faxinas = [], aptosCache = [], filtroAtual = 'TODAS', idConcluir = null;
-    const tbody = document.getElementById('tabelaFaxinas');
+    let faxinas = [], aptosCache = [], idConcluir = null;
+    let dataRef = new Date();
+    dataRef.setDate(1);
+
+    const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const fmtData = (iso) => {
+      if (!iso || !iso.includes('T')) return '-';
+      const [d, h] = iso.split('T');
+      const [a, m, dia] = d.split('-');
+      return `${dia}/${m}/${a} ${h}`;
+    };
 
     async function carregarOpcoes() {
       const [rAptos, rEq] = await Promise.all([fetch('/api/apartamentos'), fetch('/api/equipes')]);
@@ -130,50 +168,138 @@
     async function carregarFaxinas() {
       const resp = await fetch('/api/faxinas');
       faxinas = await resp.json();
-      renderizar();
+      renderizarCalendario();
     }
 
-    function calcularStatus(f) {
-      if (f.concluida) return 'CONCLUIDA';
-      const agora = new Date(), ag = new Date(f.dataHoraIso);
-      if (agora.toDateString() === ag.toDateString()) return agora >= ag ? 'ANDAMENTO' : 'DIA_DE_FAXINA';
-      return agora > ag ? 'ANDAMENTO' : 'AGENDADA';
+    function renderizarCalendario() {
+      const ano = dataRef.getFullYear();
+      const mes = dataRef.getMonth();
+      const nomeMes = dataRef.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('tituloMes').textContent = nomeMes;
+
+      const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+      const ultimoDiaMes = new Date(ano, mes + 1, 0).getDate();
+      const hojeStr = new Date().toISOString().slice(0, 10);
+
+      const grid = document.getElementById('gridCalendario');
+      let html = diasSemana.map(d => `<div class="cal-dia-semana">${d}</div>`).join('');
+
+      let totalNoMes = 0;
+      const totalCelulas = Math.ceil((primeiroDiaSemana + ultimoDiaMes) / 7) * 7;
+
+      for (let i = 0; i < totalCelulas; i++) {
+        const diaNum = i - primeiroDiaSemana + 1;
+        const dataCelula = new Date(ano, mes, diaNum);
+        const foraMes = dataCelula.getMonth() !== mes;
+        const y = dataCelula.getFullYear();
+        const m = String(dataCelula.getMonth() + 1).padStart(2, '0');
+        const d = String(dataCelula.getDate()).padStart(2, '0');
+        const dataStr = `${y}-${m}-${d}`;
+        const ehHoje = dataStr === hojeStr;
+
+        const eventosDia = faxinas.filter(f => (f.dataHoraIso || '').startsWith(dataStr));
+        if (!foraMes) totalNoMes += eventosDia.length;
+
+        const pills = eventosDia.map(f => {
+          const hora = (f.dataHoraIso || '').split('T')[1] || '';
+          const cor = f.cor || '#dc2626';
+          return `
+            <div class="evento-pill ${f.concluida ? 'concluida' : ''}"
+                 style="background:${cor};"
+                 draggable="${podeEditar}"
+                 ondragstart="iniciarDrag(event, ${f.id})"
+                 onclick="event.stopPropagation(); verDetalhes(${f.id})"
+                 title="${hora} - ${f.endereco} (${f.equipe})">
+              ${hora} ${f.endereco}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="cal-celula ${foraMes ? 'fora-mes' : ''} ${ehHoje ? 'hoje' : ''}"
+               ondragover="permitirDrop(event, this)"
+               ondragleave="sairDrop(this)"
+               ondrop="soltarEvento(event, this, '${dataStr}')"
+               onclick="${podeEditar ? `abrirNovoNoDia('${dataStr}')` : ''}">
+            <span class="cal-num">${dataCelula.getDate()}</span>
+            ${pills}
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      document.getElementById('resumoMes').textContent = `${totalNoMes} faxina(s) em ${nomeMes}`;
     }
 
-    const nomesStatus = { AGENDADA: 'Agendada', DIA_DE_FAXINA: 'Dia de Faxina', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
-    const fmtData = (iso) => { if (!iso) return '-'; const [d, h] = iso.split('T'); const [a, m, dia] = d.split('-'); return `${dia}/${m}/${a} ${h}`; };
+    // Drag and Drop para mover faxina de dia
+    window.iniciarDrag = (e, id) => {
+      e.dataTransfer.setData('text/plain', String(id));
+    };
+    window.permitirDrop = (e, el) => {
+      if (!podeEditar) return;
+      e.preventDefault();
+      el.classList.add('drag-over');
+    };
+    window.sairDrop = (el) => el.classList.remove('drag-over');
+    window.soltarEvento = async (e, el, novaDataStr) => {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      if (!podeEditar) return;
 
-    function renderizar() {
-      const lista = faxinas.map(f => ({ ...f, statusAtual: calcularStatus(f) }))
-        .filter(f => filtroAtual === 'TODAS' || f.statusAtual === filtroAtual);
+      const id = e.dataTransfer.getData('text/plain');
+      const f = faxinas.find(x => String(x.id) === id);
+      if (!f) return;
 
-      if (!lista.length) { tbody.innerHTML = `<tr><td colspan="5" class="vazio">Nenhuma faxina encontrada.</td></tr>`; return; }
+      const horaAtual = (f.dataHoraIso || '2026-01-01T09:00').split('T')[1] || '09:00';
+      const novaDataHora = `${novaDataStr}T${horaAtual}`;
 
-      tbody.innerHTML = lista.map(f => `
-        <tr>
-          <td><strong>${fmtData(f.dataHoraIso)}</strong></td>
-          <td>${f.endereco}</td>
-          <td>${f.equipe}</td>
-          <td><span class="status status-${f.statusAtual}">${nomesStatus[f.statusAtual]}</span></td>
-          <td>
-            <button class="btn-tabela" onclick="verDetalhes(${f.id})">Detalhes</button>
-            <button class="btn-tabela btn-whats" onclick="enviarWhats(${f.id})">WhatsApp</button>
-            ${sessao.perfil !== 'FAXINEIRA' && f.statusAtual === 'ANDAMENTO' ? `<button class="btn-tabela btn-concluir" onclick="abrirConcluir(${f.id})">Concluir</button>` : ''}
-            ${sessao.perfil !== 'FAXINEIRA' ? `<button class="btn-tabela" onclick="excluirFaxina(${f.id})">Excluir</button>` : ''}
-          </td>
-        </tr>
-      `).join('');
-    }
+      const resp = await fetch('/api/faxinas?id=' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ dataHora: novaDataHora })
+      });
+      if (resp.ok) carregarFaxinas();
+      else alert('Erro ao mover faxina: ' + await resp.text());
+    };
+
+    window.abrirNovoNoDia = (dataStr) => {
+      document.getElementById('tituloFormFaxina').textContent = 'Agendar Nova Faxina';
+      document.getElementById('faxinaIdEdit').value = '';
+      document.getElementById('dataHora').value = `${dataStr}T09:00`;
+      document.getElementById('modalFaxina').classList.add('aberto');
+    };
+
+    window.abrirEdicao = (id) => {
+      const f = faxinas.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('modalDetalhes').classList.remove('aberto');
+      document.getElementById('tituloFormFaxina').textContent = 'Editar Faxina';
+      document.getElementById('faxinaIdEdit').value = f.id;
+      document.getElementById('dataHora').value = f.dataHoraIso;
+      if (f.apartamentoId) document.getElementById('selectApto').value = f.apartamentoId;
+      document.getElementById('equipe').value = f.equipe;
+      document.getElementById('modalFaxina').classList.add('aberto');
+    };
 
     window.verDetalhes = (id) => {
       const f = faxinas.find(x => x.id === id);
+      if (!f) return;
       document.getElementById('conteudoDetalhes').innerHTML = `
         <strong>Imóvel:</strong> ${f.endereco}<br>
         <strong>Data/Hora:</strong> ${fmtData(f.dataHoraIso)}<br>
         <strong>Equipe:</strong> ${f.equipe}<br>
+        <strong>Status:</strong> ${f.concluida ? 'Concluída' : 'Pendente / Agendada'}<br>
         <strong>Senha da Porta:</strong> ${f.senhaPorta || 'Não informada'}<br>
         <strong>Wi-Fi:</strong> ${f.wifiRede || '-'} &nbsp;|&nbsp; <strong>Senha:</strong> ${f.wifiSenha || '-'}<br>
         <strong>Observações:</strong> ${f.observacoes || 'Nenhuma'}
+      `;
+
+      document.getElementById('acoesDetalhes').innerHTML = `
+        <button class="btn-whats" onclick="enviarWhats(${f.id})">WhatsApp</button>
+        ${podeEditar ? `<button class="btn-secundario" onclick="abrirEdicao(${f.id})">Editar</button>` : ''}
+        ${podeEditar && !f.concluida ? `<button class="btn-primario" onclick="abrirConcluir(${f.id})">Concluir</button>` : ''}
+        ${podeEditar ? `<button class="btn-danger" onclick="excluirFaxina(${f.id})">Excluir</button>` : ''}
+        <button class="btn-secundario" onclick="document.getElementById('modalDetalhes').classList.remove('aberto')">Fechar</button>
       `;
       document.getElementById('modalDetalhes').classList.add('aberto');
     };
@@ -184,28 +310,49 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
     };
 
-    window.abrirConcluir = (id) => { idConcluir = id; document.getElementById('modalConcluir').classList.add('aberto'); };
-    window.excluirFaxina = async (id) => { if (!confirm('Excluir faxina?')) return; await fetch('/api/faxinas?id=' + id, { method: 'DELETE' }); carregarFaxinas(); };
+    window.abrirConcluir = (id) => {
+      idConcluir = id;
+      document.getElementById('modalDetalhes').classList.remove('aberto');
+      document.getElementById('checkIA').checked = false;
+      document.getElementById('checkAgente').checked = false;
+      document.getElementById('btnConfirmarConcluir').disabled = true;
+      document.getElementById('modalConcluir').classList.add('aberto');
+    };
+
+    window.excluirFaxina = async (id) => {
+      if (!confirm('Excluir esta faxina?')) return;
+      await fetch('/api/faxinas?id=' + id, { method: 'DELETE' });
+      document.getElementById('modalDetalhes').classList.remove('aberto');
+      carregarFaxinas();
+    };
 
     const checkIA = document.getElementById('checkIA'), checkAg = document.getElementById('checkAgente'), btnConf = document.getElementById('btnConfirmarConcluir');
     checkIA.onchange = checkAg.onchange = () => btnConf.disabled = !(checkIA.checked && checkAg.checked);
-    btnConf.onclick = async () => { await fetch('/api/faxinas?id=' + idConcluir, { method: 'PUT' }); document.getElementById('modalConcluir').classList.remove('aberto'); carregarFaxinas(); };
+    btnConf.onclick = async () => {
+      await fetch('/api/faxinas?id=' + idConcluir, { method: 'PUT' });
+      document.getElementById('modalConcluir').classList.remove('aberto');
+      carregarFaxinas();
+    };
     document.getElementById('btnCancelarConcluir').onclick = () => document.getElementById('modalConcluir').classList.remove('aberto');
 
-    document.querySelectorAll('.filtro-btn').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.filtro-btn').forEach(x => x.classList.remove('ativo'));
-      b.classList.add('ativo'); filtroAtual = b.dataset.filtro; renderizar();
-    });
+    document.getElementById('btnMesAnt').onclick = () => { dataRef.setMonth(dataRef.getMonth() - 1); renderizarCalendario(); };
+    document.getElementById('btnMesProx').onclick = () => { dataRef.setMonth(dataRef.getMonth() + 1); renderizarCalendario(); };
+    document.getElementById('btnHoje').onclick = () => { dataRef = new Date(); dataRef.setDate(1); renderizarCalendario(); };
 
-    document.getElementById('btnAbrirModal').onclick = () => document.getElementById('modalFaxina').classList.add('aberto');
+    document.getElementById('btnAbrirModal').onclick = () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      abrirNovoNoDia(hoje);
+    };
     document.getElementById('btnCancelar').onclick = () => document.getElementById('modalFaxina').classList.remove('aberto');
 
     document.getElementById('formFaxina').onsubmit = async (e) => {
       e.preventDefault();
+      const idEdit = document.getElementById('faxinaIdEdit').value;
       const aptoId = document.getElementById('selectApto').value;
       const apto = aptosCache.find(a => a.id == aptoId);
-      const resp = await fetch('/api/faxinas', {
-        method: 'POST',
+
+      const resp = await fetch(idEdit ? '/api/faxinas?id=' + idEdit : '/api/faxinas', {
+        method: idEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           apartamentoId: aptoId,
@@ -215,7 +362,13 @@
           dataHora: document.getElementById('dataHora').value
         })
       });
-      if (resp.ok) { document.getElementById('modalFaxina').classList.remove('aberto'); e.target.reset(); carregarFaxinas(); }
+      if (resp.ok) {
+        document.getElementById('modalFaxina').classList.remove('aberto');
+        e.target.reset();
+        carregarFaxinas();
+      } else {
+        alert('Erro ao salvar: ' + await resp.text());
+      }
     };
 
     carregarOpcoes();

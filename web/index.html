@@ -14,7 +14,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background-color: #cbd5e1;
+      background-color: #020617;
       background-size: cover;
       background-position: center;
     }
@@ -37,7 +37,7 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      background: #dc2626;
+      background: #1e3a8a;
       color: #ffffff;
       display: inline-flex;
       align-items: center;
@@ -45,11 +45,11 @@
       font-size: 22px;
       font-weight: 800;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.35);
     }
 
     .cabecalho h1 { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: 0.4px; }
-    .cabecalho h1 span { color: #dc2626; }
+    .cabecalho h1 span { color: #1e3a8a; }
     .subtitulo { color: #64748b; font-size: 13px; margin-top: 6px; }
 
     .campo { margin-bottom: 16px; }
@@ -67,8 +67,8 @@
     }
     .campo input:focus {
       background: #ffffff;
-      border-color: #dc2626;
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.14);
     }
 
     .opcoes {
@@ -81,10 +81,10 @@
       padding-left: 4px;
     }
     .opcoes label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
-    .opcoes input { accent-color: #dc2626; }
+    .opcoes input { accent-color: #1e3a8a; }
 
     .mensagem { min-height: 20px; font-size: 12px; font-weight: 600; margin-bottom: 12px; text-align: center; }
-    .erro { color: #ef4444; }
+    .erro { color: #dc2626; }
     .sucesso { color: #16a34a; }
 
     button {
@@ -92,15 +92,15 @@
       padding: 13px;
       border: none;
       border-radius: 999px;
-      background: #dc2626;
+      background: #1e3a8a;
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.3);
       transition: transform 0.15s ease, background 0.15s ease;
     }
-    button:hover { background: #b91c1c; transform: translateY(-1px); }
+    button:hover { background: #172554; transform: translateY(-1px); }
 
     .rodape {
       text-align: center;
@@ -139,9 +139,9 @@
 
   <script>
     const fundos = [
+      "url('/fundo.jpg')",
       "linear-gradient(rgba(15,23,42,0.18), rgba(15,23,42,0.22)), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80')",
-      "linear-gradient(rgba(15,23,42,0.16), rgba(15,23,42,0.20)), url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80')",
-      "linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%)"
+      "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #6366f1 100%)"
     ];
     const idxFundo = parseInt(localStorage.getItem('dfx_fundo') || '0', 10) % fundos.length;
     document.body.style.backgroundImage = fundos[idxFundo];

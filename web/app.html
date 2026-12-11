@@ -13,7 +13,7 @@
       display: flex;
       height: 100vh;
       overflow: hidden;
-      background-color: #cbd5e1;
+      background-color: #020617;
       background-size: cover;
       background-position: center;
       transition: background-image 0.4s ease;
@@ -51,7 +51,7 @@
       font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: #0f172a;
       padding: 0 10px 14px; display: flex; align-items: center; justify-content: space-between;
     }
-    .marca span { color: #dc2626; }
+    .marca span { color: #1e3a8a; }
 
     .perfil-box {
       display: flex; align-items: center; gap: 10px;
@@ -61,7 +61,7 @@
     }
     .perfil-box:hover { background: #f1f5f9; }
     .avatar {
-      width: 36px; height: 36px; border-radius: 50%; background: #dc2626; color: #fff;
+      width: 36px; height: 36px; border-radius: 50%; background: #1e3a8a; color: #fff;
       display: flex; align-items: center; justify-content: center; font-weight: 700;
       font-size: 13px; overflow: hidden; flex-shrink: 0;
     }
@@ -79,13 +79,13 @@
       transition: background 0.15s;
     }
     .menu a:hover { background: #f1f5f9; }
-    .menu a.ativo { background: #fef2f2; color: #0f172a; font-weight: 600; }
+    .menu a.ativo { background: #eff6ff; color: #0f172a; font-weight: 600; }
 
     .icone-circulo {
       width: 26px; height: 26px; border-radius: 50%; color: #ffffff;
       display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
     }
-    .cor-vermelho { background: #dc2626; }
+    .cor-azul-escuro { background: #1e3a8a; }
     .cor-laranja { background: #f59e0b; }
     .cor-roxo { background: #a855f7; }
     .cor-verde { background: #10b981; }
@@ -130,7 +130,7 @@
 <body>
   <header class="topo-mobile">
     <button class="btn-menu" id="btnToggleMenu">☰</button>
-    <strong>DISK<span style="color:#dc2626;">FAXINAS</span></strong>
+    <strong>DISK<span style="color:#1e3a8a;">FAXINAS</span></strong>
     <span style="width:36px;"></span>
   </header>
   <div class="overlay" id="overlay"></div>
@@ -148,7 +148,7 @@
 
       <div class="secao-label">Menu Principal</div>
       <nav class="menu">
-        <a data-rota="/dashboard" class="ativo"><span class="icone-circulo cor-vermelho">⌂</span> Visão Geral</a>
+        <a data-rota="/dashboard" class="ativo"><span class="icone-circulo cor-azul-escuro">⌂</span> Visão Geral</a>
         <a data-rota="/faxinas"><span class="icone-circulo cor-laranja">✓</span> Agenda de Faxinas</a>
         <a data-rota="/avisos"><span class="icone-circulo cor-roxo">★</span> Avisos</a>
         <a data-rota="/apartamentos"><span class="icone-circulo cor-verde">⌘</span> Apartamentos</a>
@@ -181,9 +181,9 @@
     else av.textContent = (sessao.nome || 'DF').substring(0, 2).toUpperCase();
 
     const fundos = [
+      "url('/fundo.jpg')",
       "linear-gradient(rgba(15,23,42,0.18), rgba(15,23,42,0.22)), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80')",
-      "linear-gradient(rgba(15,23,42,0.16), rgba(15,23,42,0.20)), url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80')",
-      "linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%)"
+      "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #6366f1 100%)"
     ];
     let idxFundo = parseInt(localStorage.getItem('dfx_fundo') || '0', 10) % fundos.length;
     document.body.style.backgroundImage = fundos[idxFundo];

@@ -8,41 +8,48 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { min-height: 100vh; background-color: #f4f4f5; color: #18181b; }
     .conteudo { padding: 32px 36px; }
-    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
     .topo h2 { font-size: 24px; color: #09090b; }
     .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
-    .usuario-badge { background: #ffffff; border: 1px solid #e4e4e7; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .ponto-online { width: 8px; height: 8px; background: #dc2626; border-radius: 50%; }
 
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
-    .card-stat { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px; border-left: 4px solid #18181b; }
-    .card-stat.destaque { border-left-color: #dc2626; }
-    .card-stat span { font-size: 12px; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; }
-    .card-stat strong { display: block; font-size: 30px; color: #09090b; margin-top: 8px; }
+    .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card-stat { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 20px; }
+    .card-stat span { font-size: 12px; font-weight: 700; color: #71717a; text-transform: uppercase; }
+    .card-stat strong { display: block; font-size: 30px; color: #0f172a; margin-top: 8px; }
+    .card-stat.destaque strong { color: #1e3a8a; }
 
-    .grid-inferior { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .grid-painel { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
     .painel { background: #ffffff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 22px; }
-    .painel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .painel-header h3 { font-size: 16px; color: #09090b; }
-    .btn-acao { background: #dc2626; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-acao:hover { background: #b91c1c; }
+    .painel h3 { font-size: 16px; color: #0f172a; margin-bottom: 16px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; color: #71717a; font-weight: 700; padding: 10px 8px; border-bottom: 1px solid #e4e4e7; }
-    td { padding: 12px 8px; border-bottom: 1px solid #f4f4f5; }
+    .lista-itens { display: flex; flex-direction: column; gap: 10px; }
+    .item-faxina { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+    .item-faxina small { display: block; color: #64748b; font-size: 11px; margin-top: 2px; }
 
-    .status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .status-AGENDADA { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
-    .status-DIA_DE_FAXINA { background: #e4e4e7; color: #09090b; border: 1px solid #18181b; }
-    .status-ANDAMENTO { background: #fee2e2; color: #dc2626; }
-    .status-CONCLUIDA { background: #18181b; color: #ffffff; }
+    /* Avisos na Visão Geral: só URGENTE em vermelho */
+    .item-aviso {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .item-aviso.urgente {
+      border-left-color: #dc2626;
+    }
+    .aviso-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .aviso-cabecalho strong { font-size: 13px; color: #0f172a; }
+    .item-aviso p { font-size: 12px; color: #475569; line-height: 1.45; }
 
-    .lista-avisos { display: flex; flex-direction: column; gap: 12px; }
-    .aviso-item { background: #f4f4f5; border-left: 3px solid #dc2626; padding: 12px 14px; border-radius: 6px; }
-    .aviso-item strong { display: block; font-size: 13px; color: #09090b; margin-bottom: 4px; }
-    .aviso-item p { font-size: 12px; color: #52525b; line-height: 1.4; }
-    .vazio { color: #71717a; font-size: 13px; padding: 14px 0; }
-    @media (max-width: 900px) { .grid-inferior { grid-template-columns: 1fr; } }
+    .badge { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge-URGENTE { background: #fee2e2; color: #dc2626; }
+    .badge-NORMAL { background: #dbeafe; color: #1e3a8a; }
+
+    .vazio { text-align: center; color: #64748b; font-size: 13px; padding: 18px; }
+
+    @media (max-width: 900px) {
+      .grid-painel { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -50,114 +57,98 @@
     <header class="topo">
       <div>
         <h2>Visão Geral</h2>
-        <p id="subtituloResumo">Resumo em tempo real das operações no MySQL</p>
-      </div>
-      <div class="usuario-badge">
-        <span class="ponto-online"></span>
-        <span id="emailUsuario"></span>
+        <p id="saudacao">Resumo das operações em tempo real</p>
       </div>
     </header>
 
-    <section class="grid-cards">
-      <div class="card-stat destaque"><span>Faxinas Listadas</span><strong id="statTotal">0</strong></div>
-      <div class="card-stat"><span>Em Andamento</span><strong id="statAndamento">0</strong></div>
-      <div class="card-stat"><span>Concluídas</span><strong id="statConcluidas">0</strong></div>
-      <div class="card-stat"><span>Avisos Ativos</span><strong id="statAvisos">0</strong></div>
+    <section class="grid-stats">
+      <div class="card-stat destaque">
+        <span>Faxinas Agendadas</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="card-stat">
+        <span>Pendentes</span>
+        <strong id="statPendentes">0</strong>
+      </div>
+      <div class="card-stat">
+        <span>Concluídas</span>
+        <strong id="statConcluidas">0</strong>
+      </div>
+      <div class="card-stat">
+        <span>Avisos Ativos</span>
+        <strong id="statAvisos">0</strong>
+      </div>
     </section>
 
-    <section class="grid-inferior">
+    <section class="grid-painel">
       <div class="painel">
-        <div class="painel-header">
-          <h3>Últimas Faxinas</h3>
-          <button class="btn-acao" id="btnNovaFaxina" onclick="window.location.href='/faxinas'">+ Nova Faxina</button>
-        </div>
-        <table>
-          <thead>
-            <tr><th>Data / Hora</th><th>Apartamento</th><th>Equipe</th><th>Status</th></tr>
-          </thead>
-          <tbody id="tabelaResumo"></tbody>
-        </table>
+        <h3>Próximas Faxinas</h3>
+        <div class="lista-itens" id="listaFaxinas"></div>
       </div>
 
       <div class="painel">
-        <div class="painel-header"><h3>Avisos Recentes</h3></div>
-        <div class="lista-avisos" id="listaAvisosResumo"></div>
+        <h3>Avisos Recentes</h3>
+        <div class="lista-itens" id="listaAvisos"></div>
       </div>
     </section>
   </main>
 
   <script>
-    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","email":"guilegal@gmail.com"}');
-    document.getElementById('emailUsuario').textContent = sessao.email;
+    const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"nome":"Usuário","perfil":"ADMIN"}');
+    document.getElementById('saudacao').textContent = `Olá, ${sessao.nome || sessao.email} — resumo das operações`;
 
-    if (sessao.perfil === 'ANFITRIAO') {
-      document.getElementById('subtituloResumo').textContent = `Resumo filtrado pelo domínio ${sessao.dominio}`;
-    } else if (sessao.perfil === 'FAXINEIRA') {
-      document.getElementById('subtituloResumo').textContent = `Resumo filtrado para a ${sessao.equipe}`;
-      document.getElementById('btnNovaFaxina').style.display = 'none';
-    }
+    const fmtData = (iso) => {
+      if (!iso || !iso.includes('T')) return '-';
+      const [d, h] = iso.split('T');
+      const [a, m, dia] = d.split('-');
+      return `${dia}/${m}/${a} ${h}`;
+    };
 
-    function calcularStatus(f) {
-      if (f.concluida) return 'CONCLUIDA';
-      const agora = new Date();
-      const agendada = new Date(f.dataHoraIso);
-      const mesmoDia = agora.toDateString() === agendada.toDateString();
-      if (mesmoDia) return agora >= agendada ? 'ANDAMENTO' : 'DIA_DE_FAXINA';
-      return agora > agendada ? 'ANDAMENTO' : 'AGENDADA';
-    }
+    async function carregarDashboard() {
+      const [rFax, rAv] = await Promise.all([fetch('/api/faxinas'), fetch('/api/avisos')]);
+      const faxinas = await rFax.json();
+      const avisos = await rAv.json();
 
-    function formatarData(iso) {
-      if (!iso || !iso.includes('T')) return iso || '-';
-      const [data, hora] = iso.split('T');
-      const [ano, mes, dia] = data.split('-');
-      return `${dia}/${mes} ${hora}`;
-    }
-
-    const labelStatus = { AGENDADA: 'Agendada', DIA_DE_FAXINA: 'Dia de Faxina', ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída' };
-
-    async function carregarResumo() {
-      let filtro = '';
-      if (sessao.perfil === 'ANFITRIAO') filtro = `?dominio=${encodeURIComponent(sessao.dominio)}`;
-      else if (sessao.perfil === 'FAXINEIRA') filtro = `?equipe=${encodeURIComponent(sessao.equipe)}`;
-
-      const [respFax, respAv] = await Promise.all([
-        fetch('/api/faxinas' + filtro),
-        fetch('/api/avisos' + filtro)
-      ]);
-
-      const faxinas = (await respFax.json()).map(f => ({ ...f, statusAtual: calcularStatus(f) }));
-      const avisos = await respAv.json();
+      const concluidas = faxinas.filter(f => f.concluida).length;
+      const pendentes = faxinas.length - concluidas;
 
       document.getElementById('statTotal').textContent = faxinas.length;
-      document.getElementById('statAndamento').textContent = faxinas.filter(f => f.statusAtual === 'ANDAMENTO').length;
-      document.getElementById('statConcluidas').textContent = faxinas.filter(f => f.statusAtual === 'CONCLUIDA').length;
+      document.getElementById('statPendentes').textContent = pendentes;
+      document.getElementById('statConcluidas').textContent = concluidas;
       document.getElementById('statAvisos').textContent = avisos.length;
 
-      const tbody = document.getElementById('tabelaResumo');
-      if (!faxinas.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="vazio">Nenhuma faxina agendada ainda.</td></tr>`;
-      } else {
-        tbody.innerHTML = faxinas.slice(0, 6).map(f => `
-          <tr>
-            <td><strong>${formatarData(f.dataHoraIso)}</strong></td>
-            <td>${f.endereco}</td>
-            <td>${f.equipe}</td>
-            <td><span class="status status-${f.statusAtual}">${labelStatus[f.statusAtual]}</span></td>
-          </tr>
-        `).join('');
-      }
+      const elFax = document.getElementById('listaFaxinas');
+      const proximas = faxinas.filter(f => !f.concluida).slice(0, 6);
+      elFax.innerHTML = proximas.length
+        ? proximas.map(f => `
+            <div class="item-faxina">
+              <div>
+                <strong>${f.endereco}</strong>
+                <small>${f.equipe} • ${fmtData(f.dataHoraIso)}</small>
+              </div>
+              <span class="badge badge-NORMAL">Agendada</span>
+            </div>
+          `).join('')
+        : '<div class="vazio">Nenhuma faxina pendente no momento.</div>';
 
-      const listaAv = document.getElementById('listaAvisosResumo');
-      if (!avisos.length) {
-        listaAv.innerHTML = `<div class="vazio">Nenhum aviso ativo.</div>`;
-      } else {
-        listaAv.innerHTML = avisos.slice(0, 5).map(a => `
-          <div class="aviso-item"><strong>${a.titulo}</strong><p>${a.mensagem}</p></div>
-        `).join('');
-      }
+      const elAv = document.getElementById('listaAvisos');
+      elAv.innerHTML = avisos.length
+        ? avisos.slice(0, 6).map(a => {
+            const ehUrgente = (a.prioridade || '').toUpperCase() === 'URGENTE';
+            return `
+              <div class="item-aviso ${ehUrgente ? 'urgente' : ''}">
+                <div class="aviso-cabecalho">
+                  <strong>${a.titulo}</strong>
+                  <span class="badge ${ehUrgente ? 'badge-URGENTE' : 'badge-NORMAL'}">${ehUrgente ? 'URGENTE' : 'NORMAL'}</span>
+                </div>
+                <p>${a.mensagem}</p>
+              </div>
+            `;
+          }).join('')
+        : '<div class="vazio">Nenhum aviso publicado.</div>';
     }
 
-    carregarResumo();
+    carregarDashboard();
   </script>
   <script src="/sidebar.js"></script>
 </body>

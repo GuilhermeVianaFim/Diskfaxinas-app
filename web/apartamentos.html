@@ -11,6 +11,7 @@
     .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
     .topo h2 { font-size: 24px; color: #09090b; }
     .topo p { font-size: 13px; color: #71717a; margin-top: 4px; }
+    .topo-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-primario { background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-primario:hover { background: #b91c1c; }
 
@@ -24,13 +25,12 @@
     td { padding: 12px 10px; border-bottom: 1px solid #f4f4f5; vertical-align: middle; }
     .sub { display: block; font-size: 11px; color: #71717a; margin-top: 2px; }
     .tag-codigo { display: inline-flex; align-items: center; background: #f4f4f5; border: 1px solid #d4d4d8; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .tag-codigo:hover { border-color: #dc2626; color: #dc2626; }
+    .tag-airbnb { display: inline-block; background: #fee2e2; color: #dc2626; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-top: 4px; }
     .btn-tabela { padding: 6px 10px; border-radius: 6px; border: 1px solid #d4d4d8; background: #ffffff; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 4px; }
-    .btn-tabela:hover { border-color: #dc2626; color: #dc2626; }
 
     .modal-fundo { display: none; position: fixed; inset: 0; background: rgba(9, 9, 11, 0.65); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
     .modal-fundo.aberto { display: flex; }
-    .modal { background: #ffffff; width: 100%; max-width: 480px; border-radius: 12px; padding: 28px; }
+    .modal { background: #ffffff; width: 100%; max-width: 500px; border-radius: 12px; padding: 28px; max-height: 92vh; overflow-y: auto; }
     .modal h3 { font-size: 18px; margin-bottom: 18px; }
     .linha-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .campo { margin-bottom: 14px; }
@@ -45,9 +45,12 @@
     <header class="topo">
       <div>
         <h2>Cadastro de Apartamentos</h2>
-        <p id="subtituloPagina">Clique nas senhas para copiar ou em Editar para atualizar</p>
+        <p id="subtituloPagina">Cole o link iCal (.ics) do Airbnb no imóvel para sincronizar reservas automaticamente</p>
       </div>
-      <button class="btn-primario" id="btnAbrirModal">+ Novo Apartamento</button>
+      <div class="topo-acoes">
+        <button class="btn-primario" id="btnSyncAirbnb">Sincronizar Airbnb</button>
+        <button class="btn-primario" id="btnAbrirModal">+ Novo Apartamento</button>
+      </div>
     </header>
 
     <div class="barra-busca">
@@ -84,6 +87,14 @@
           <div class="campo"><label for="wifiSenha">Senha Wi-Fi</label><input type="text" id="wifiSenha" /></div>
         </div>
         <div class="campo"><label for="observacoes">Observações</label><input type="text" id="observacoes" /></div>
+        <div class="campo">
+          <label for="icalUrl">Link iCal do Airbnb (.ics) — Opcional</label>
+          <input type="url" id="icalUrl" placeholder="https://www.airbnb.com.br/calendar/ical/..." />
+        </div>
+        <div class="campo">
+          <label for="horarioCheckout">Horário Padrão de Check-out (Faxina)</label>
+          <input type="time" id="horarioCheckout" value="11:00" />
+        </div>
         <div class="modal-acoes">
           <button type="button" class="btn-secundario" id="btnCancelar">Cancelar</button>
           <button type="submit" class="btn-primario">Salvar</button>
@@ -96,6 +107,7 @@
     const sessao = JSON.parse(localStorage.getItem('sessaoUsuario') || '{"perfil":"ADMIN","dominio":"ALL"}');
     if (sessao.perfil === 'FAXINEIRA') {
       document.getElementById('btnAbrirModal').style.display = 'none';
+      document.getElementById('btnSyncAirbnb').style.display = 'none';
       document.getElementById('colAcoes').style.display = 'none';
     }
 
@@ -117,7 +129,11 @@
 
       tbody.innerHTML = filtrados.map(a => `
         <tr>
-          <td><strong>${a.cliente}</strong><span class="sub">${a.dominio}</span></td>
+          <td>
+            <strong>${a.cliente}</strong>
+            <span class="sub">${a.dominio}</span>
+            ${a.icalUrl ? '<span class="tag-airbnb">Airbnb Sync</span>' : ''}
+          </td>
           <td><strong>${a.endereco}</strong>${a.condominio ? `<span class="sub">${a.condominio}</span>` : ''}</td>
           <td><strong>${a.numero}</strong></td>
           <td><span class="tag-codigo" onclick="copiar('${(a.senhaPorta || a.tipoAcesso).replace(/'/g, "\\'")}')">${a.senhaPorta || a.tipoAcesso}</span></td>
@@ -144,6 +160,8 @@
       document.getElementById('wifiRede').value = a.wifiRede;
       document.getElementById('wifiSenha').value = a.wifiSenha;
       document.getElementById('observacoes').value = a.observacoes;
+      document.getElementById('icalUrl').value = a.icalUrl || '';
+      document.getElementById('horarioCheckout').value = a.horarioCheckout || '11:00';
       modal.classList.add('aberto');
     };
 
@@ -153,12 +171,23 @@
       carregarApartamentos();
     };
 
+    document.getElementById('btnSyncAirbnb').addEventListener('click', async (e) => {
+      const btn = e.target;
+      btn.textContent = 'Sincronizando...';
+      btn.disabled = true;
+      const resp = await fetch('/api/sync-ical', { method: 'POST' });
+      alert(await resp.text());
+      btn.textContent = 'Sincronizar Airbnb';
+      btn.disabled = false;
+    });
+
     campoBusca.addEventListener('input', renderizar);
 
     document.getElementById('btnAbrirModal').addEventListener('click', () => {
       document.getElementById('tituloModal').textContent = 'Cadastrar Apartamento';
       document.getElementById('formApto').reset();
       document.getElementById('aptoId').value = '';
+      document.getElementById('horarioCheckout').value = '11:00';
       const dom = document.getElementById('dominio');
       dom.value = sessao.perfil === 'ANFITRIAO' ? sessao.dominio : '';
       dom.readOnly = sessao.perfil === 'ANFITRIAO';
@@ -178,6 +207,8 @@
         wifiRede: document.getElementById('wifiRede').value.trim(),
         wifiSenha: document.getElementById('wifiSenha').value.trim(),
         observacoes: document.getElementById('observacoes').value.trim(),
+        icalUrl: document.getElementById('icalUrl').value.trim(),
+        horarioCheckout: document.getElementById('horarioCheckout').value || '11:00',
         dominio: document.getElementById('dominio').value.trim().toUpperCase()
       });
       const resp = await fetch(id ? '/api/apartamentos?id=' + id : '/api/apartamentos', {
@@ -193,4 +224,4 @@
   </script>
   <script src="/sidebar.js"></script>
 </body>
-</html>
+</html>5

@@ -73,9 +73,9 @@ html, body {
 }
 
 .filtro-btn.ativo, .aba-btn.ativa {
-  background: #dc2626 !important;
+  background: #1e3a8a !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  box-shadow: 0 2px 8px rgba(30, 58, 138, 0.35);
 }
 
 /* Barra de busca em formato pílula */
@@ -112,20 +112,31 @@ html, body {
 }
 
 .card-stat.destaque strong {
-  color: #dc2626 !important;
+  color: #1e3a8a !important;
 }
 
 .card-equipe {
   border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
 }
 
-/* Cores dos avisos mantidas */
+/* Cores dos avisos: Normal azul, Urgente vermelho */
 .card-aviso {
-  border-left: 4px solid #3b82f6 !important;
+  border-left: 4px solid #1e3a8a !important;
 }
 
 .card-aviso.urgente {
-  border-left: 4px solid #ef4444 !important;
+  border-left: 4px solid #dc2626 !important;
+}
+
+/* Calendário: dia atual e drag-over em azul escuro */
+.cal-celula.hoje .cal-num {
+  background: #1e3a8a !important;
+  color: #ffffff !important;
+}
+
+.cal-celula.drag-over {
+  background: #eff6ff !important;
+  outline: 2px dashed #1e3a8a !important;
 }
 
 /* Tabelas mais limpas */
@@ -143,7 +154,7 @@ table td {
 }
 
 table tbody tr:hover {
-  background: rgba(220, 38, 38, 0.04);
+  background: rgba(30, 58, 138, 0.04);
 }
 
 .tag-codigo {
@@ -161,9 +172,9 @@ table tbody tr:hover {
   padding: 6px 12px !important;
 }
 
-.btn-tabela:hover, .btn-mini:hover {
-  border-color: #dc2626 !important;
-  color: #dc2626 !important;
+.btn-tabela:hover, .btn-mini:hover, .btn-nav:hover {
+  border-color: #1e3a8a !important;
+  color: #1e3a8a !important;
 }
 
 .btn-whats {
@@ -173,8 +184,8 @@ table tbody tr:hover {
 }
 
 .btn-concluir {
-  background: #dc2626 !important;
-  border-color: #dc2626 !important;
+  background: #1e3a8a !important;
+  border-color: #1e3a8a !important;
   color: #ffffff !important;
 }
 
@@ -191,9 +202,9 @@ table tbody tr:hover {
 }
 
 .modal .btn-primario {
-  background: #dc2626 !important;
+  background: #1e3a8a !important;
   color: #ffffff !important;
-  border-color: #dc2626 !important;
+  border-color: #1e3a8a !important;
 }
 
 .campo input, .campo select, .campo textarea {
@@ -203,7 +214,7 @@ table tbody tr:hover {
 }
 
 .campo input:focus, .campo select:focus, .campo textarea:focus {
-  border-color: #dc2626 !important;
+  border-color: #1e3a8a !important;
   background: #ffffff !important;
 }
 
